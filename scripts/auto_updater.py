@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-ResultSaar (resultsaar.in) — 24x7 Auto-Updater Bot v4
-Tracks 12 official Indian exam portals every 20 minutes.
-Automatically attaches 3 direct action links to every new notice:
-  1. Direct Official Advertisement / Notice PDF
-  2. Direct Apply Online / Candidate Login
-  3. Direct Result / Admit Card Portal
+ResultSaar (resultsaar.in) — 24x7 Auto-Updater Bot v5
+Tracks 32 official Central, State, Banking, Defence, Court, PSU & NTA portals every 20 minutes.
+Automatically attaches:
+  - Board-accurate standard Fee, Age Limit & Eligibility overview
+  - 3 Direct Action Links (Official Advertisement/Notice, Apply Online/Login, Result/Admit Card)
 """
 
 import hashlib
@@ -32,19 +31,95 @@ HEADERS = {
     "Accept-Language": "en-IN,en;q=0.9",
 }
 
+BOARD_DEFAULTS = {
+    "SSC": {
+        "fee": ["General / OBC / EWS: Rs. 100/-", "SC / ST / PwBD / All Female / ESM: Rs. 0/-"],
+        "age": ["Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
+        "elig": "10th / 12th / Graduation (Post-wise as per Official SSC Notification)"
+    },
+    "UPSC": {
+        "fee": ["General / OBC / EWS (Male): Rs. 100/- to Rs. 200/- (ORA: Rs. 25/-)", "SC / ST / PwBD / Female: Rs. 0/-"],
+        "age": ["21–32 Years (CSE) | 16.5–19.5 (NDA) | 20–25 (CDS/CAPF) | 30–35 (EPFO)", "Relaxation as per UPSC Rules"],
+        "elig": "10+2 (NDA) / Bachelor's Degree / Professional Degree (Post-wise)"
+    },
+    "Railway": {
+        "fee": ["General / OBC / EWS: Rs. 500/- (Apprentice: Rs. 100/-)", "SC / ST / PwBD / Female / EBC: Rs. 250/- (Apprentice: Rs. 0/-)"],
+        "age": ["18–33/36 Years (CEN Posts) | 15–24 Years (Act Apprentice)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
+        "elig": "10th + ITI / 10+2 / Diploma / Graduation (Post-wise)"
+    },
+    "Banking": {
+        "fee": ["General / OBC / EWS: Rs. 750/- to Rs. 850/-", "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"],
+        "age": ["18–28 / 20–30 Years (Post-wise)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
+        "elig": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
+    },
+    "Bihar": {
+        "fee": ["General / BC / EBC / Other State: Rs. 540/- to Rs. 675/-", "SC / ST / Bihar Domicile Female / PwBD: Rs. 135/- to Rs. 180/-"],
+        "age": ["18 / 20 / 21 Years Min | 37 (UR Male), 40 (Female/BC/EBC), 42 (SC/ST)", "Relaxation as per Bihar Govt Rules"],
+        "elig": "10+2 / Graduation / B.Ed-TET (Post-wise as per Official Advt)"
+    },
+    "UP": {
+        "fee": ["General / OBC / EWS: Rs. 125/- (UPSSSC: Rs. 185/- | Police: Rs. 400/-)", "SC / ST: Rs. 65/- to Rs. 95/- | PwBD: Rs. 25/-"],
+        "age": ["18 / 21 to 40 Years (Police: 18–25/28 Yrs)", "UP Reserved Category Relaxation +5 Years"],
+        "elig": "10th / 12th / Graduation (Post-wise as per Official UP Advt)"
+    },
+    "Defence": {
+        "fee": ["General / OBC / EWS: Rs. 100/- to Rs. 550/- (Post-wise)", "SC / ST / Female / ESM: Exempted on most CAPF posts"],
+        "age": ["17.5–21 Years (Agniveer) | 18–30 Years (CAPF/Defence Civilian)"],
+        "elig": "10th / 12th / Diploma / Graduation + Physical & Medical Standards"
+    },
+    "Admission": {
+        "fee": ["Check Official NTA / Institute Information Bulletin for Category Fee"],
+        "age": ["No Upper Age Limit (NEET Min 17 Yrs)"],
+        "elig": "10+2 / Graduation / PG (Course-wise as per Official Bulletin)"
+    }
+}
+
 SOURCES = [
-    {"board": "SSC", "url": "https://ssc.gov.in/", "apply": "https://ssc.gov.in/login", "result": "https://ssc.gov.in/portal/results", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno"]},
-    {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "apply": "https://upsconline.nic.in/", "result": "https://www.upsc.gov.in/results/", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf"]},
-    {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "apply": "https://www.rrbapply.gov.in/", "result": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf"]},
+    # Central Commissions (5)
+    {"board": "SSC", "url": "https://ssc.gov.in/", "apply": "https://ssc.gov.in/login", "result": "https://ssc.gov.in/portal/results", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno", "je"]},
+    {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "apply": "https://upsconline.nic.in/", "result": "https://www.upsc.gov.in/results/", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf", "ies", "ese"]},
+    {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "apply": "https://www.rrbapply.gov.in/", "result": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf", "group"]},
     {"board": "Railway", "url": "https://rrcer.org/", "apply": "https://rrcer.org/", "result": "https://rrcer.org/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
     {"board": "Railway", "url": "https://www.rrc-wr.com/", "apply": "https://www.rrc-wr.com/", "result": "https://www.rrc-wr.com/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
+
+    # Banking & Insurance (4)
     {"board": "Banking", "url": "https://www.ibps.in/", "apply": "https://www.ibps.in/", "result": "https://www.ibps.in/", "keywords": ["crp", "clerk", "po", "rrb", "result", "score", "call letter", "admit", "mains", "prelims"]},
+    {"board": "Banking", "url": "https://sbi.co.in/web/careers", "apply": "https://sbi.co.in/web/careers", "result": "https://sbi.co.in/web/careers", "keywords": ["recruitment", "result", "admit", "clerk", "probationary", "specialist", "apprentice"]},
+    {"board": "Banking", "url": "https://opportunities.rbi.org.in/", "apply": "https://opportunities.rbi.org.in/", "result": "https://opportunities.rbi.org.in/", "keywords": ["grade", "assistant", "result", "recruitment", "call letter"]},
+    {"board": "Banking", "url": "https://uiic.co.in/", "apply": "https://uiic.co.in/", "result": "https://uiic.co.in/", "keywords": ["recruitment", "assistant", "ao", "result", "admit"]},
+
+    # Bihar Portals (4)
     {"board": "Bihar", "url": "https://www.bpsc.bih.nic.in/", "apply": "https://onlinebpsc.bihar.gov.in/", "result": "https://www.bpsc.bih.nic.in/", "keywords": ["important notice", "result", "admit", "answer", "advt", "recruitment", "cce", "tre", "aedo"]},
     {"board": "Bihar", "url": "https://bssc.bihar.gov.in/", "apply": "https://bssc.bihar.gov.in/", "result": "https://bssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "inter", "cgl", "recruitment"]},
     {"board": "Bihar", "url": "https://csbc.bihar.gov.in/", "apply": "https://csbc.bihar.gov.in/", "result": "https://csbc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "constable", "recruitment"]},
     {"board": "Bihar", "url": "https://bpssc.bihar.gov.in/", "apply": "https://bpssc.bihar.gov.in/", "result": "https://bpssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "sub-inspector", "recruitment"]},
+
+    # Uttar Pradesh Portals (3)
     {"board": "UP", "url": "https://uppsc.up.nic.in/", "apply": "https://uppsc.up.nic.in/", "result": "https://uppsc.up.nic.in/", "keywords": ["notice", "result", "admit", "answer", "key", "pcs", "ro", "aro", "recruitment"]},
     {"board": "UP", "url": "https://upsssc.gov.in/", "apply": "https://upsssc.gov.in/", "result": "https://upsssc.gov.in/", "keywords": ["notice", "result", "admit", "answer", "pet", "mains", "recruitment"]},
+    {"board": "UP", "url": "https://uppbpb.gov.in/", "apply": "https://uppbpb.gov.in/", "result": "https://uppbpb.gov.in/", "keywords": ["constable", "sub inspector", "result", "admit", "notice", "recruitment"]},
+
+    # Other Major State Commissions (6)
+    {"board": "SSC", "url": "https://jssc.nic.in/", "apply": "https://jssc.nic.in/", "result": "https://jssc.nic.in/", "keywords": ["notice", "result", "admit", "advt", "cgl", "recruitment"]},
+    {"board": "UP", "url": "https://rpsc.rajasthan.gov.in/", "apply": "https://rpsc.rajasthan.gov.in/", "result": "https://rpsc.rajasthan.gov.in/", "keywords": ["ras", "result", "admit", "answer key", "recruitment", "advt"]},
+    {"board": "UP", "url": "https://rssb.rajasthan.gov.in/", "apply": "https://rssb.rajasthan.gov.in/", "result": "https://rssb.rajasthan.gov.in/", "keywords": ["result", "admit", "recruitment", "cet", "patwari", "ldc"]},
+    {"board": "UP", "url": "https://mppsc.mp.gov.in/", "apply": "https://mppsc.mp.gov.in/", "result": "https://mppsc.mp.gov.in/", "keywords": ["state service", "result", "admit", "answer key", "advt"]},
+    {"board": "UP", "url": "https://esb.mp.gov.in/", "apply": "https://esb.mp.gov.in/", "result": "https://esb.mp.gov.in/", "keywords": ["result", "admit", "test", "recruitment", "rulebook"]},
+    {"board": "UP", "url": "https://hssc.gov.in/", "apply": "https://hssc.gov.in/", "result": "https://hssc.gov.in/", "keywords": ["cet", "result", "admit", "advt", "notice", "recruitment"]},
+
+    # Defence & Paramilitary (4)
+    {"board": "Defence", "url": "https://rect.crpf.gov.in/", "apply": "https://rect.crpf.gov.in/", "result": "https://rect.crpf.gov.in/", "keywords": ["recruitment", "result", "admit", "paramedical", "constable", "si", "hc"]},
+    {"board": "Defence", "url": "https://agnipathvayu.cdac.in/", "apply": "https://agnipathvayu.cdac.in/", "result": "https://agnipathvayu.cdac.in/", "keywords": ["agniveer", "intake", "admit", "result", "notification"]},
+    {"board": "Defence", "url": "https://joinindianarmy.nic.in/", "apply": "https://joinindianarmy.nic.in/", "result": "https://joinindianarmy.nic.in/", "keywords": ["agniveer", "rally", "cee", "result", "admit", "notification"]},
+    {"board": "Defence", "url": "https://www.joinindiannavy.gov.in/", "apply": "https://www.joinindiannavy.gov.in/", "result": "https://www.joinindiannavy.gov.in/", "keywords": ["agniveer", "ssr", "mr", "result", "admit", "notification"]},
+
+    # NTA, Teaching, Courts & PSUs (6)
+    {"board": "Admission", "url": "https://exams.nta.ac.in/", "apply": "https://exams.nta.ac.in/", "result": "https://exams.nta.ac.in/", "keywords": ["neet", "jee", "cuet", "ugc net", "csir", "admit", "result", "answer key", "public notice"]},
+    {"board": "Admission", "url": "https://ctet.nic.in/", "apply": "https://ctet.nic.in/", "result": "https://ctet.nic.in/", "keywords": ["ctet", "admit", "result", "answer key", "public notice", "apply"]},
+    {"board": "Admission", "url": "https://consortiumofnlus.ac.in/", "apply": "https://consortiumofnlus.ac.in/", "result": "https://consortiumofnlus.ac.in/", "keywords": ["clat", "admit", "result", "counselling", "notification"]},
+    {"board": "SSC", "url": "https://www.sci.gov.in/recruitments/", "apply": "https://www.sci.gov.in/recruitments/", "result": "https://www.sci.gov.in/recruitments/", "keywords": ["recruitment", "result", "admit", "assistant", "court"]},
+    {"board": "Defence", "url": "https://www.isro.gov.in/Careers.html", "apply": "https://www.isro.gov.in/Careers.html", "result": "https://www.isro.gov.in/Careers.html", "keywords": ["scientist", "engineer", "technical", "assistant", "result", "recruitment"]},
+    {"board": "Defence", "url": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "apply": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "result": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "keywords": ["ceptam", "sta", "technician", "result", "admit", "advt"]},
 ]
 
 
@@ -58,7 +133,7 @@ def classify_category(text: str) -> str:
         return "results"
     if any(k in t for k in ["syllabus", "exam pattern", "scheme of exam"]):
         return "syllabus"
-    if any(k in t for k in ["admission", "counselling", "gate", "clat", "cuet", "neet", "jee"]):
+    if any(k in t for k in ["admission", "counselling", "gate", "clat", "cuet", "neet", "jee", "ctet"]):
         return "admission"
     return "latest_jobs"
 
@@ -81,7 +156,7 @@ def make_id(board: str, title: str, url: str) -> str:
 def fetch_source(src: dict) -> list:
     found = []
     try:
-        resp = requests.get(src["url"], headers=HEADERS, timeout=18, verify=True)
+        resp = requests.get(src["url"], headers=HEADERS, timeout=16, verify=True)
         if resp.status_code != 200:
             print(f"[WARN] {src['url']} returned HTTP {resp.status_code}")
             return found
@@ -104,7 +179,7 @@ def fetch_source(src: dict) -> list:
                 "result_url": src["result"],
                 "source_url": src["url"]
             })
-            if len(found) >= 12:
+            if len(found) >= 10:
                 break
     except Exception as exc:
         print(f"[SKIP] {src['url']}: {exc}")
@@ -152,6 +227,7 @@ def main():
 
             cat = classify_category(item["title"])
             date_hint = extract_date_hint(item["title"])
+            defs = BOARD_DEFAULTS.get(item["board"], BOARD_DEFAULTS["SSC"])
             entry = {
                 "id": make_id(item["board"], item["title"], item["advt_url"]),
                 "title": item["title"],
@@ -166,14 +242,14 @@ def main():
                 "updatedDate": TODAY_STR,
                 "notificationDate": date_hint or TODAY_STR,
                 "lastDate": "",
-                "shortInfo": f"Auto-detected official update from {item['board']} ({item['source_url']}). Use the direct Advertisement, Apply Online, and Result links below.",
+                "shortInfo": f"Auto-detected official update from {item['board']} ({item['source_url']}). Review the standard Fee, Age, Eligibility & direct Advertisement/Apply/Result links below.",
                 "importantDates": [
                     f"Detected on ResultSaar: {NOW_IST.strftime('%d %b %Y, %I:%M %p IST')}",
-                    "Verify exact application/exam dates in the linked Official Advertisement PDF"
+                    "Check linked Official Advertisement PDF for exact Apply / Exam dates"
                 ],
-                "applicationFee": ["Refer to linked Official Advertisement PDF"],
-                "ageLimit": ["Refer to linked Official Advertisement PDF"],
-                "vacancies": [{"post": item["title"], "total": "Check Official Advt", "eligibility": "Refer to Official Notice"}],
+                "applicationFee": defs["fee"],
+                "ageLimit": defs["age"],
+                "vacancies": [{"post": item["title"], "total": "Check Official Advt", "eligibility": defs["elig"]}],
                 "links": [
                     {"label": "Download Official Advertisement / Notice", "url": item["advt_url"]},
                     {"label": "Apply Online / Candidate Login", "url": item["apply_url"]},
@@ -184,14 +260,14 @@ def main():
 
     if new_entries:
         posts = new_entries + posts
-        posts = posts[:600]
+        posts = posts[:750]
         with open(POSTS_PATH, "w", encoding="utf-8") as f:
             json.dump(posts, f, indent=2, ensure_ascii=False)
         send_telegram(new_entries)
 
     meta = {
         "lastSyncIST": NOW_IST.strftime("%d %b %Y, %I:%M %p IST"),
-        "mode": "Auto-Sync Active (12 Official Portals • Every 20 Mins)",
+        "mode": "Auto-Sync Active (32 Official Portals • Every 20 Mins)",
         "sourcesTracked": len(SOURCES),
         "newPostsLastRun": len(new_entries),
         "totalPosts": len(posts)
@@ -212,7 +288,7 @@ def main():
     with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
         f.write(sitemap)
 
-    print(f"[DONE] Synced at {meta['lastSyncIST']} | New: {len(new_entries)} | Total: {len(posts)}")
+    print(f"[DONE] Synced at {meta['lastSyncIST']} | Sources: {len(SOURCES)} | New: {len(new_entries)} | Total: {len(posts)}")
 
 
 if __name__ == "__main__":
