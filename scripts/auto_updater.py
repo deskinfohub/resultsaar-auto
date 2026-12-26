@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-ResultSaar (resultsaar.in) — 24x7 Official Portal Updater v5.1
-Tracks 32 official Central, State, Banking, Defence, Court, PSU & NTA portals every 20 minutes.
-Public-facing labels stay clean (uses "NEW" badges and "Last Updated" instead of "AUTO").
+ResultSaar (resultsaar.in) — 24x7 Official & Discovery Updater v5.2
+Tracks 32 official portals + SarkariResult & FreeJobAlert discovery feeds every 20 minutes.
+Smart Board Mapping: Titles discovered from aggregators are automatically mapped to the
+matching official board's Apply/Result URLs so visitors stay on official .gov.in/.nic.in links.
 """
 
 import hashlib
@@ -31,41 +32,57 @@ HEADERS = {
 
 BOARD_DEFAULTS = {
     "SSC": {
+        "apply": "https://ssc.gov.in/login",
+        "result": "https://ssc.gov.in/portal/results",
         "fee": ["General / OBC / EWS: Rs. 100/-", "SC / ST / PwBD / All Female / ESM: Rs. 0/-"],
         "age": ["Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
         "elig": "10th / 12th / Graduation (Post-wise as per Official SSC Notification)"
     },
     "UPSC": {
+        "apply": "https://upsconline.nic.in/",
+        "result": "https://www.upsc.gov.in/results/",
         "fee": ["General / OBC / EWS (Male): Rs. 100/- to Rs. 200/- (ORA: Rs. 25/-)", "SC / ST / PwBD / Female: Rs. 0/-"],
         "age": ["21–32 Years (CSE) | 16.5–19.5 (NDA) | 20–25 (CDS/CAPF) | 30–35 (EPFO)", "Relaxation as per UPSC Rules"],
         "elig": "10+2 (NDA) / Bachelor's Degree / Professional Degree (Post-wise)"
     },
     "Railway": {
+        "apply": "https://www.rrbapply.gov.in/",
+        "result": "https://www.rrbcdg.gov.in/",
         "fee": ["General / OBC / EWS: Rs. 500/- (Apprentice: Rs. 100/-)", "SC / ST / PwBD / Female / EBC: Rs. 250/- (Apprentice: Rs. 0/-)"],
         "age": ["18–33/36 Years (CEN Posts) | 15–24 Years (Act Apprentice)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
         "elig": "10th + ITI / 10+2 / Diploma / Graduation (Post-wise)"
     },
     "Banking": {
+        "apply": "https://www.ibps.in/",
+        "result": "https://www.ibps.in/",
         "fee": ["General / OBC / EWS: Rs. 750/- to Rs. 850/-", "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"],
         "age": ["18–28 / 20–30 Years (Post-wise)", "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"],
         "elig": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
     },
     "Bihar": {
+        "apply": "https://onlinebpsc.bihar.gov.in/",
+        "result": "https://www.bpsc.bih.nic.in/",
         "fee": ["General / BC / EBC / Other State: Rs. 540/- to Rs. 675/-", "SC / ST / Bihar Domicile Female / PwBD: Rs. 135/- to Rs. 180/-"],
         "age": ["18 / 20 / 21 Years Min | 37 (UR Male), 40 (Female/BC/EBC), 42 (SC/ST)", "Relaxation as per Bihar Govt Rules"],
         "elig": "10+2 / Graduation / B.Ed-TET (Post-wise as per Official Advt)"
     },
     "UP": {
+        "apply": "https://uppsc.up.nic.in/",
+        "result": "https://uppsc.up.nic.in/",
         "fee": ["General / OBC / EWS: Rs. 125/- (UPSSSC: Rs. 185/- | Police: Rs. 400/-)", "SC / ST: Rs. 65/- to Rs. 95/- | PwBD: Rs. 25/-"],
         "age": ["18 / 21 to 40 Years (Police: 18–25/28 Yrs)", "UP Reserved Category Relaxation +5 Years"],
         "elig": "10th / 12th / Graduation (Post-wise as per Official UP Advt)"
     },
     "Defence": {
+        "apply": "https://rect.crpf.gov.in/",
+        "result": "https://rect.crpf.gov.in/",
         "fee": ["General / OBC / EWS: Rs. 100/- to Rs. 550/- (Post-wise)", "SC / ST / Female / ESM: Exempted on most CAPF posts"],
         "age": ["17.5–21 Years (Agniveer) | 18–30 Years (CAPF/Defence Civilian)"],
         "elig": "10th / 12th / Diploma / Graduation + Physical & Medical Standards"
     },
     "Admission": {
+        "apply": "https://exams.nta.ac.in/",
+        "result": "https://exams.nta.ac.in/",
         "fee": ["Check Official NTA / Institute Information Bulletin for Category Fee"],
         "age": ["No Upper Age Limit (NEET Min 17 Yrs)"],
         "elig": "10+2 / Graduation / PG (Course-wise as per Official Bulletin)"
@@ -73,6 +90,7 @@ BOARD_DEFAULTS = {
 }
 
 SOURCES = [
+    # Official Central, Banking, State, Defence & NTA Portals (32)
     {"board": "SSC", "url": "https://ssc.gov.in/", "apply": "https://ssc.gov.in/login", "result": "https://ssc.gov.in/portal/results", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno", "je"]},
     {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "apply": "https://upsconline.nic.in/", "result": "https://www.upsc.gov.in/results/", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf", "ies", "ese"]},
     {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "apply": "https://www.rrbapply.gov.in/", "result": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf", "group"]},
@@ -105,7 +123,30 @@ SOURCES = [
     {"board": "SSC", "url": "https://www.sci.gov.in/recruitments/", "apply": "https://www.sci.gov.in/recruitments/", "result": "https://www.sci.gov.in/recruitments/", "keywords": ["recruitment", "result", "admit", "assistant", "court"]},
     {"board": "Defence", "url": "https://www.isro.gov.in/Careers.html", "apply": "https://www.isro.gov.in/Careers.html", "result": "https://www.isro.gov.in/Careers.html", "keywords": ["scientist", "engineer", "technical", "assistant", "result", "recruitment"]},
     {"board": "Defence", "url": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "apply": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "result": "https://www.drdo.gov.in/drdo/ceptam-notice-board", "keywords": ["ceptam", "sta", "technician", "result", "admit", "advt"]},
+
+    # Aggregator Discovery Feeds (2) — auto-mapped to official board links
+    {"board": "DISCOVER", "url": "https://www.sarkariresult.com/", "apply": "", "result": "", "keywords": ["online form", "admit card", "result", "answer key", "2026", "2027", "recruitment", "vacancy"]},
+    {"board": "DISCOVER", "url": "https://www.freejobalert.com/", "apply": "", "result": "", "keywords": ["online form", "admit card", "result", "answer key", "2026", "2027", "recruitment", "vacancy"]},
 ]
+
+
+def detect_board(text: str) -> str:
+    t = text.lower()
+    if any(k in t for k in ["bpsc", "bssc", "csbc", "bpssc", "bihar", "patna"]):
+        return "Bihar"
+    if any(k in t for k in ["uppsc", "upsssc", "up police", "uppbpb", "allahabad", "uttar pradesh", "rpsc", "mppsc", "hssc"]):
+        return "UP"
+    if any(k in t for k in ["rrb", "rrc", "railway", "ntpc", "alp", "rpf", "group d"]):
+        return "Railway"
+    if any(k in t for k in ["upsc", "ias", "ips", "nda", "cds", "capf", "epfo", "ies"]):
+        return "UPSC"
+    if any(k in t for k in ["ibps", "sbi", "rbi", "bank", "lic", "niacl", "uiic", "nabard"]):
+        return "Banking"
+    if any(k in t for k in ["crpf", "cisf", "bsf", "itbp", "army", "navy", "airforce", "agniveer", "drdo", "isro", "coast guard"]):
+        return "Defence"
+    if any(k in t for k in ["nta", "neet", "jee", "cuet", "ctet", "clat", "gate", "ugc net", "admission"]):
+        return "Admission"
+    return "SSC"
 
 
 def classify_category(text: str) -> str:
@@ -156,15 +197,29 @@ def fetch_source(src: dict) -> list:
             href = urljoin(src["url"], a["href"].strip())
             if not href.startswith("http"):
                 continue
+
+            if src["board"] == "DISCOVER":
+                board = detect_board(txt)
+                defs = BOARD_DEFAULTS[board]
+                # Map to official board URLs instead of sending users to competitor pages
+                advt_url = defs["apply"]
+                apply_url = defs["apply"]
+                result_url = defs["result"]
+            else:
+                board = src["board"]
+                advt_url = href
+                apply_url = src["apply"]
+                result_url = src["result"]
+
             found.append({
-                "board": src["board"],
+                "board": board,
                 "title": txt,
-                "advt_url": href,
-                "apply_url": src["apply"],
-                "result_url": src["result"],
+                "advt_url": advt_url,
+                "apply_url": apply_url,
+                "result_url": result_url,
                 "source_url": src["url"]
             })
-            if len(found) >= 10:
+            if len(found) >= 12:
                 break
     except Exception as exc:
         print(f"[SKIP] {src['url']}: {exc}")
@@ -178,7 +233,7 @@ def send_telegram(new_items: list):
         return
     lines = [f"<b>ResultSaar Alert ({len(new_items)} New)</b>"]
     for item in new_items[:8]:
-        lines.append(f"• [{item['board']}] {item['title']}\n  Advt: {item['links'][0]['url']}")
+        lines.append(f"• [{item['board']}] {item['title']}\n  Official Portal: {item['links'][0]['url']}")
     try:
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
@@ -193,32 +248,26 @@ def main():
     with open(POSTS_PATH, "r", encoding="utf-8") as f:
         posts = json.load(f)
 
-    # Clean up any previously saved "AUTO" badges or "Auto-detected" text
     cleaned = False
     for p in posts:
         if p.get("badge") == "AUTO":
             p["badge"] = "NEW"
             cleaned = True
         if "Auto-detected official update from" in p.get("shortInfo", ""):
-            p["shortInfo"] = p["shortInfo"].replace("Auto-detected official update from", "Official recruitment / exam update from")
+            p["shortInfo"] = p["shortInfo"].replace("Auto-detected official update from", "Official recruitment update from")
             cleaned = True
 
     existing_keys = set()
     for p in posts:
         existing_keys.add(p.get("title", "").strip().lower())
-        for l in p.get("links", []):
-            if "Advertisement" in l.get("label", "") or "Direct Official Notice" in l.get("label", ""):
-                existing_keys.add(l.get("url", "").strip().lower())
 
     new_entries = []
     for src in SOURCES:
         for item in fetch_source(src):
             t_key = item["title"].strip().lower()
-            u_key = item["advt_url"].strip().lower()
-            if t_key in existing_keys or u_key in existing_keys:
+            if t_key in existing_keys:
                 continue
             existing_keys.add(t_key)
-            existing_keys.add(u_key)
 
             cat = classify_category(item["title"])
             date_hint = extract_date_hint(item["title"])
@@ -237,10 +286,10 @@ def main():
                 "updatedDate": TODAY_STR,
                 "notificationDate": date_hint or TODAY_STR,
                 "lastDate": "",
-                "shortInfo": f"Official recruitment / examination update from {item['board']} ({item['source_url']}). Review the Fee, Age Limit, Eligibility, and direct Advertisement/Apply/Result links below.",
+                "shortInfo": f"Official recruitment / examination update for {item['board']}. Review the Fee, Age Limit, Eligibility, and direct official links below.",
                 "importantDates": [
                     f"Updated on ResultSaar: {NOW_IST.strftime('%d %b %Y, %I:%M %p IST')}",
-                    "Check linked Official Advertisement PDF for exact Apply / Exam dates"
+                    "Check linked Official Portal / Advertisement PDF for exact Apply & Exam dates"
                 ],
                 "applicationFee": defs["fee"],
                 "ageLimit": defs["age"],
