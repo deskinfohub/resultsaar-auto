@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ResultSaar (resultsaar.in) — Fastest Sarkari Jobs, Results, Admit Cards & Answer Keys</title>
-  <meta name="description" content="ResultSaar (resultsaar.in) — Auto-synced Government Job Notifications, Last Dates, Results, Admit Cards, Answer Keys & 2023–2026 Archive for SSC, Railway, UPSC, Banking, Bihar, UP & Defence." />
+  <meta name="description" content="ResultSaar (resultsaar.in) — Live Updatesed Government Job Notifications, Last Dates, Results, Admit Cards, Answer Keys & 2023–2026 Archive for SSC, Railway, UPSC, Banking, Bihar, UP & Defence." />
   <meta name="robots" content="index, follow" />
   <style>
     :root {
@@ -48,7 +48,7 @@
 
     .ticker-wrap { background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; overflow: hidden; }
     .ticker-label { background: var(--red-600); color: #fff; font-size: 11px; font-weight: 800; padding: 8px 12px; text-transform: uppercase; flex-shrink: 0; }
-    .ticker-track { display: flex; gap: 28px; white-space: nowrap; padding: 7px 14px; animation: tickerScroll 32s linear infinite; }
+    .ticker-track { display: flex; gap: 28px; white-space: nowrap; padding: 7px 14px; animation: tickerScroll 75s linear infinite; }
     .ticker-track:hover { animation-play-state: paused; }
     .ticker-track a { font-size: 13px; font-weight: 600; color: var(--navy-800); }
     @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -134,7 +134,7 @@
 <body>
   <div class="sync-strip">
     <div class="container sync-strip-inner">
-      <div><span class="live-dot"></span><span id="syncStatusText">Auto-Sync Active • Verified Official Portals</span></div>
+      <div><span class="live-dot"></span><span id="syncStatusText">Live Updates Active • Verified Official Portals</span></div>
       <div id="syncCountText"></div>
     </div>
   </div>
@@ -227,7 +227,7 @@
         if (metaRes.ok) SYNC_META = await metaRes.json();
       } catch (e) {}
       if (SYNC_META) {
-        document.getElementById("syncStatusText").textContent = "Last Auto-Sync: " + SYNC_META.lastSyncIST;
+        document.getElementById("syncStatusText").textContent = "Last Updated: " + SYNC_META.lastSyncIST;
       }
       document.getElementById("syncCountText").textContent = POSTS_DATA.length + " Verified Notifications (2023–2026)";
       renderTicker();
@@ -425,3 +425,4 @@
   </script>
 </body>
 </html>
+
