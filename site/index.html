@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -129,7 +129,11 @@
       .highlight-grid { grid-template-columns: repeat(2, 1fr); }
       .columns-grid { grid-template-columns: 1fr; }
     }
-  </style>
+  
+/* ResultSaar Table & Link Overflow Fix */
+.links-table, table{width:100%;table-layout:fixed;border-collapse:collapse}
+td,th{overflow-wrap:anywhere;word-break:break-word}
+</style>
 </head>
 <body>
   <div class="sync-strip">
