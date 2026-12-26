@@ -1,0 +1,10 @@
+/posts.json
+  Cache-Control: public, max-age=60, must-revalidate
+/config.json
+  Cache-Control: public, max-age=60, must-revalidate
+/sync_meta.json
+  Cache-Control: public, max-age=60, must-revalidate
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

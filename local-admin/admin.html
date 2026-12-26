@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResultSaar Offline Admin v3</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #F1F5F9; color: #0F172A; margin: 0; padding: 20px; }
+    .wrap { max-width: 1050px; margin: 0 auto; }
+    .topbar { background: #0F2B46; color: #fff; padding: 16px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; border-bottom: 4px solid #F59E0B; }
+    .card { background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    h2 { font-size: 17px; margin: 0 0 12px; color: #0F2B46; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13.5px; box-sizing: border-box; }
+    .btn { background: #1E40AF; color: #fff; border: none; padding: 9px 15px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-amber { background: #D97706; } .btn-green { background: #047857; } .btn-red { background: #DC2626; padding: 5px 9px; font-size: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .post-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #E2E8F0; font-size: 13px; }
+    .badge { background: #E2E8F0; color: #0F2B46; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div><strong style="font-size:20px;">ResultSaar Offline Admin v3</strong><div style="font-size:12px;color:#CBD5E1;">Manage notifications, Last Dates & ExamSaar promo banner</div></div>
+      <div class="row">
+        <button class="btn btn-amber" onclick="downloadFile('config.json', configData)">Download config.json</button>
+        <button class="btn btn-green" onclick="downloadFile('posts.json', postsData)">Download posts.json</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>1. Load site/posts.json & site/config.json</h2>
+      <div class="grid2">
+        <div><label>Load site/posts.json</label><input type="file" accept=".json" onchange="loadJsonFile(event, 'posts')" /></div>
+        <div><label>Load site/config.json</label><input type="file" accept=".json" onchange="loadJsonFile(event, 'config')" /></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. ExamSaar Promo Toggle</h2>
+      <div class="grid2">
+        <div class="row"><input type="checkbox" id="togglePromo" style="width:auto;" checked onchange="syncConfig()" /><label for="togglePromo" style="margin:0;">Show ExamSaar Promo on All Pages</label></div>
+        <div><label>ExamSaar URL</label><input id="esUrl" value="https://resultsaar.in/#examsaar" oninput="syncConfig()" /></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Add Notification with Exact Dates</h2>
+      <div class="grid2">
+        <div><label>Full Title</label><input id="fTitle" placeholder="e.g., SSC CGL 2026 Tier-II Admit Card" /></div>
+        <div><label>Short Box Title</label><input id="fShortTitle" placeholder="e.g., SSC CGL Admit Card" /></div>
+        <div><label>Category</label><select id="fCategory"><option value="latest_jobs">Latest Jobs</option><option value="admit_card">Admit Card</option><option value="results">Results</option><option value="answer_key">Answer Key</option><option value="syllabus">Syllabus</option><option value="admission">Admission</option></select></div>
+        <div><label>Board</label><select id="fBoard"><option>SSC</option><option>Railway</option><option>UPSC</option><option>Banking</option><option>Bihar</option><option>UP</option><option>Defence</option><option>Admission</option></select></div>
+        <div><label>Notification Date</label><input id="fNotifDate" placeholder="e.g., 26 Dec 2026" /></div>
+        <div><label>Last Date to Apply (optional)</label><input id="fLastDate" placeholder="e.g., 25 Jan 2027" /></div>
+        <div><label>Direct Official Link URL</label><input id="fLinkUrl" placeholder="https://ssc.gov.in/" /></div>
+        <div><label>Year</label><select id="fYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option></select></div>
+      </div>
+      <div style="margin-top:12px;"><button class="btn" onclick="addPost()">+ Add Notification</button></div>
+    </div>
+    <div class="card">
+      <h2>4. Loaded Notifications (<span id="postCount">0</span>)</h2>
+      <div id="postsList">Load site/posts.json above to view/edit records.</div>
+    </div>
+  </div>
+  <script>
+    let configData = { siteName: "ResultSaar", domain: "resultsaar.in", contactEmail: "contact@resultsaar.in", showExamSaarPromo: true, allowUserDismiss: true, examSaar: { brandName: "ExamSaar", badge: "PARTNER PREP APP", headline: "Preparing for SSC, UPSC EPFO, Railway or State Exams?", subtext: "Practice bilingual PYQs, chapter-wise tests, Static GK & Current Affairs on ExamSaar.", ctaText: "Explore ExamSaar", ctaUrl: "https://resultsaar.in/#examsaar" } };
+    let postsData = [];
+    function syncConfig() { configData.showExamSaarPromo = document.getElementById("togglePromo").checked; configData.examSaar.ctaUrl = document.getElementById("esUrl").value; }
+    function renderPosts() {
+      document.getElementById("postCount").textContent = postsData.length;
+      document.getElementById("postsList").innerHTML = postsData.slice(0, 100).map((p, idx) => `
+        <div class="post-item">
+          <div><strong>${p.title}</strong> <span class="badge">${p.board}</span> <span class="badge">${p.year}</span> ${p.lastDate ? `<span class="badge" style="background:#FEE2E2;color:#B91C1C;">Last: ${p.lastDate}</span>` : ""}</div>
+          <button class="btn btn-red" onclick="deletePost(${idx})">Delete</button>
+        </div>`).join("");
+    }
+    function deletePost(idx) { if (confirm("Remove?")) { postsData.splice(idx, 1); renderPosts(); } }
+    function addPost() {
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) return alert("Enter title");
+      const nd = document.getElementById("fNotifDate").value.trim();
+      const ld = document.getElementById("fLastDate").value.trim();
+      postsData.unshift({
+        id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4),
+        title, shortTitle: document.getElementById("fShortTitle").value.trim() || title.slice(0, 30),
+        category: document.getElementById("fCategory").value, board: document.getElementById("fBoard").value,
+        year: Number(document.getElementById("fYear").value), badge: "NEW", isTicker: true, isHighlight: false,
+        highlightColor: "#0F2B46", updatedDate: nd || "26 Dec 2026", notificationDate: nd, lastDate: ld,
+        shortInfo: title,
+        importantDates: [nd ? "Notification Date: " + nd : "Check Official Notice", ld ? "Last Date to Apply: " + ld : "Check Official Portal"],
+        applicationFee: ["As per Official Notice"], ageLimit: ["As per Govt Rules"],
+        vacancies: [{ post: title, total: "As per Notice", eligibility: "Check Official PDF" }],
+        links: [{ label: "Official Website / Apply Link", url: document.getElementById("fLinkUrl").value.trim() || "https://resultsaar.in/" }]
+      });
+      renderPosts();
+      alert("Added! Click 'Download posts.json' at the top.");
+    }
+    function loadJsonFile(e, type) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const d = JSON.parse(ev.target.result);
+        if (type === "posts") { postsData = d; renderPosts(); }
+        else { configData = d; document.getElementById("togglePromo").checked = !!d.showExamSaarPromo; document.getElementById("esUrl").value = d.examSaar?.ctaUrl || ""; }
+      };
+      r.readAsText(f);
+    }
+    function downloadFile(name, obj) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+      a.download = name; a.click();
+    }
+  </script>
+</body>
+</html>
