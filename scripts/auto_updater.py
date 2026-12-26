@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-ResultSaar (resultsaar.in) — 24x7 Auto-Updater Bot
-Runs via GitHub Actions every 20 minutes at Rs. 0/month.
-Fetches latest notices directly from official Indian exam portals,
-deduplicates against site/posts.json, updates site/sync_meta.json,
-and optionally sends instant Telegram alerts.
+ResultSaar (resultsaar.in) — 24x7 Auto-Updater Bot v4
+Tracks 12 official Indian exam portals every 20 minutes.
+Automatically attaches 3 direct action links to every new notice:
+  1. Direct Official Advertisement / Notice PDF
+  2. Direct Apply Online / Candidate Login
+  3. Direct Result / Admit Card Portal
 """
 
 import hashlib
@@ -31,17 +32,19 @@ HEADERS = {
     "Accept-Language": "en-IN,en;q=0.9",
 }
 
-# Official Indian Exam Notice Boards
 SOURCES = [
-    {"board": "SSC", "url": "https://ssc.gov.in/", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno"]},
-    {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf"]},
-    {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf"]},
-    {"board": "Railway", "url": "https://rrcer.org/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
-    {"board": "Railway", "url": "https://www.rrc-wr.com/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
-    {"board": "Banking", "url": "https://www.ibps.in/", "keywords": ["crp", "clerk", "po", "rrb", "result", "score", "call letter", "admit", "mains", "prelims"]},
-    {"board": "Bihar", "url": "https://www.bpsc.bih.nic.in/", "keywords": ["important notice", "result", "admit", "answer", "advt", "recruitment", "cce", "tre", "aedo"]},
-    {"board": "UP", "url": "https://uppsc.up.nic.in/", "keywords": ["notice", "result", "admit", "answer", "key", "pcs", "ro", "aro", "recruitment"]},
-    {"board": "UP", "url": "https://upsssc.gov.in/", "keywords": ["notice", "result", "admit", "answer", "pet", "mains", "recruitment"]},
+    {"board": "SSC", "url": "https://ssc.gov.in/", "apply": "https://ssc.gov.in/login", "result": "https://ssc.gov.in/portal/results", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno"]},
+    {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "apply": "https://upsconline.nic.in/", "result": "https://www.upsc.gov.in/results/", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf"]},
+    {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "apply": "https://www.rrbapply.gov.in/", "result": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf"]},
+    {"board": "Railway", "url": "https://rrcer.org/", "apply": "https://rrcer.org/", "result": "https://rrcer.org/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
+    {"board": "Railway", "url": "https://www.rrc-wr.com/", "apply": "https://www.rrc-wr.com/", "result": "https://www.rrc-wr.com/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
+    {"board": "Banking", "url": "https://www.ibps.in/", "apply": "https://www.ibps.in/", "result": "https://www.ibps.in/", "keywords": ["crp", "clerk", "po", "rrb", "result", "score", "call letter", "admit", "mains", "prelims"]},
+    {"board": "Bihar", "url": "https://www.bpsc.bih.nic.in/", "apply": "https://onlinebpsc.bihar.gov.in/", "result": "https://www.bpsc.bih.nic.in/", "keywords": ["important notice", "result", "admit", "answer", "advt", "recruitment", "cce", "tre", "aedo"]},
+    {"board": "Bihar", "url": "https://bssc.bihar.gov.in/", "apply": "https://bssc.bihar.gov.in/", "result": "https://bssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "inter", "cgl", "recruitment"]},
+    {"board": "Bihar", "url": "https://csbc.bihar.gov.in/", "apply": "https://csbc.bihar.gov.in/", "result": "https://csbc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "constable", "recruitment"]},
+    {"board": "Bihar", "url": "https://bpssc.bihar.gov.in/", "apply": "https://bpssc.bihar.gov.in/", "result": "https://bpssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "sub-inspector", "recruitment"]},
+    {"board": "UP", "url": "https://uppsc.up.nic.in/", "apply": "https://uppsc.up.nic.in/", "result": "https://uppsc.up.nic.in/", "keywords": ["notice", "result", "admit", "answer", "key", "pcs", "ro", "aro", "recruitment"]},
+    {"board": "UP", "url": "https://upsssc.gov.in/", "apply": "https://upsssc.gov.in/", "result": "https://upsssc.gov.in/", "keywords": ["notice", "result", "admit", "answer", "pet", "mains", "recruitment"]},
 ]
 
 
@@ -66,8 +69,7 @@ def extract_date_hint(text: str) -> str:
 
 
 def clean_title(text: str) -> str:
-    text = re.sub(r"\s+", " ", text).strip()
-    return text[:180]
+    return re.sub(r"\s+", " ", text).strip()[:180]
 
 
 def make_id(board: str, title: str, url: str) -> str:
@@ -97,7 +99,9 @@ def fetch_source(src: dict) -> list:
             found.append({
                 "board": src["board"],
                 "title": txt,
-                "url": href,
+                "advt_url": href,
+                "apply_url": src["apply"],
+                "result_url": src["result"],
                 "source_url": src["url"]
             })
             if len(found) >= 12:
@@ -114,13 +118,11 @@ def send_telegram(new_items: list):
         return
     lines = [f"<b>ResultSaar Auto-Alert ({len(new_items)} New)</b>"]
     for item in new_items[:8]:
-        lines.append(f"• [{item['board']}] {item['title']}
-  {item['links'][0]['url']}")
+        lines.append(f"• [{item['board']}] {item['title']}\n  Advt: {item['links'][0]['url']}")
     try:
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": "
-".join(lines), "parse_mode": "HTML", "disable_web_page_preview": True},
+            json={"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML", "disable_web_page_preview": True},
             timeout=10,
         )
     except Exception as exc:
@@ -135,14 +137,14 @@ def main():
     for p in posts:
         existing_keys.add(p.get("title", "").strip().lower())
         for l in p.get("links", []):
-            existing_keys.add(l.get("url", "").strip().lower())
+            if "Advertisement" in l.get("label", "") or "Direct Official Notice" in l.get("label", ""):
+                existing_keys.add(l.get("url", "").strip().lower())
 
     new_entries = []
     for src in SOURCES:
-        scraped = fetch_source(src)
-        for item in scraped:
+        for item in fetch_source(src):
             t_key = item["title"].strip().lower()
-            u_key = item["url"].strip().lower()
+            u_key = item["advt_url"].strip().lower()
             if t_key in existing_keys or u_key in existing_keys:
                 continue
             existing_keys.add(t_key)
@@ -151,7 +153,7 @@ def main():
             cat = classify_category(item["title"])
             date_hint = extract_date_hint(item["title"])
             entry = {
-                "id": make_id(item["board"], item["title"], item["url"]),
+                "id": make_id(item["board"], item["title"], item["advt_url"]),
                 "title": item["title"],
                 "shortTitle": item["title"][:34],
                 "category": cat,
@@ -164,32 +166,32 @@ def main():
                 "updatedDate": TODAY_STR,
                 "notificationDate": date_hint or TODAY_STR,
                 "lastDate": "",
-                "shortInfo": f"Auto-detected official update from {item['board']} portal ({item['source_url']}). Click the official link below to view the full notice or PDF.",
+                "shortInfo": f"Auto-detected official update from {item['board']} ({item['source_url']}). Use the direct Advertisement, Apply Online, and Result links below.",
                 "importantDates": [
                     f"Detected on ResultSaar: {NOW_IST.strftime('%d %b %Y, %I:%M %p IST')}",
-                    "Check linked official PDF/notice for exact application & exam dates"
+                    "Verify exact application/exam dates in the linked Official Advertisement PDF"
                 ],
-                "applicationFee": ["Refer to linked Official Notification PDF"],
-                "ageLimit": ["Refer to linked Official Notification PDF"],
-                "vacancies": [{"post": item["title"], "total": "Check Official PDF", "eligibility": "Refer to Official Notice"}],
+                "applicationFee": ["Refer to linked Official Advertisement PDF"],
+                "ageLimit": ["Refer to linked Official Advertisement PDF"],
+                "vacancies": [{"post": item["title"], "total": "Check Official Advt", "eligibility": "Refer to Official Notice"}],
                 "links": [
-                    {"label": "Direct Official Notice / PDF Link", "url": item["url"]},
-                    {"label": f"{item['board']} Official Website", "url": item["source_url"]}
+                    {"label": "Download Official Advertisement / Notice", "url": item["advt_url"]},
+                    {"label": "Apply Online / Candidate Login", "url": item["apply_url"]},
+                    {"label": "Check Result / Admit Card / Answer Key", "url": item["result_url"]}
                 ]
             }
             new_entries.append(entry)
 
     if new_entries:
         posts = new_entries + posts
-        # Keep top 500 records to keep JSON ultra-fast
-        posts = posts[:500]
+        posts = posts[:600]
         with open(POSTS_PATH, "w", encoding="utf-8") as f:
             json.dump(posts, f, indent=2, ensure_ascii=False)
         send_telegram(new_entries)
 
     meta = {
         "lastSyncIST": NOW_IST.strftime("%d %b %Y, %I:%M %p IST"),
-        "mode": "Auto-Sync Active (Every 20 Mins)",
+        "mode": "Auto-Sync Active (12 Official Portals • Every 20 Mins)",
         "sourcesTracked": len(SOURCES),
         "newPostsLastRun": len(new_entries),
         "totalPosts": len(posts)
@@ -197,7 +199,6 @@ def main():
     with open(META_PATH, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
 
-    # Refresh sitemap lastmod
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -211,7 +212,7 @@ def main():
     with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
         f.write(sitemap)
 
-    print(f"[DONE] Synced at {meta['lastSyncIST']} | New posts added: {len(new_entries)} | Total: {len(posts)}")
+    print(f"[DONE] Synced at {meta['lastSyncIST']} | New: {len(new_entries)} | Total: {len(posts)}")
 
 
 if __name__ == "__main__":
