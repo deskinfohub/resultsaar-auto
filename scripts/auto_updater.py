@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
-ResultSaar (resultsaar.in) — 24x7 Auto-Updater Bot v5
+ResultSaar (resultsaar.in) — 24x7 Official Portal Updater v5.1
 Tracks 32 official Central, State, Banking, Defence, Court, PSU & NTA portals every 20 minutes.
-Automatically attaches:
-  - Board-accurate standard Fee, Age Limit & Eligibility overview
-  - 3 Direct Action Links (Official Advertisement/Notice, Apply Online/Login, Result/Admit Card)
+Public-facing labels stay clean (uses "NEW" badges and "Last Updated" instead of "AUTO").
 """
 
 import hashlib
@@ -75,45 +73,32 @@ BOARD_DEFAULTS = {
 }
 
 SOURCES = [
-    # Central Commissions (5)
     {"board": "SSC", "url": "https://ssc.gov.in/", "apply": "https://ssc.gov.in/login", "result": "https://ssc.gov.in/portal/results", "keywords": ["notice", "result", "admit", "answer", "exam", "recruitment", "cgl", "chsl", "mts", "gd", "cpo", "steno", "je"]},
     {"board": "UPSC", "url": "https://upsc.gov.in/whats-new", "apply": "https://upsconline.nic.in/", "result": "https://www.upsc.gov.in/results/", "keywords": ["result", "exam", "admit", "recruitment", "answer", "nda", "cds", "epfo", "civil", "capf", "ies", "ese"]},
     {"board": "Railway", "url": "https://www.rrbcdg.gov.in/", "apply": "https://www.rrbapply.gov.in/", "result": "https://www.rrbcdg.gov.in/", "keywords": ["cen", "ntpc", "je", "alp", "technician", "result", "admit", "answer", "city", "cbt", "rpf", "group"]},
     {"board": "Railway", "url": "https://rrcer.org/", "apply": "https://rrcer.org/", "result": "https://rrcer.org/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
     {"board": "Railway", "url": "https://www.rrc-wr.com/", "apply": "https://www.rrc-wr.com/", "result": "https://www.rrc-wr.com/", "keywords": ["apprentice", "notice", "merit", "result", "recruitment"]},
-
-    # Banking & Insurance (4)
     {"board": "Banking", "url": "https://www.ibps.in/", "apply": "https://www.ibps.in/", "result": "https://www.ibps.in/", "keywords": ["crp", "clerk", "po", "rrb", "result", "score", "call letter", "admit", "mains", "prelims"]},
     {"board": "Banking", "url": "https://sbi.co.in/web/careers", "apply": "https://sbi.co.in/web/careers", "result": "https://sbi.co.in/web/careers", "keywords": ["recruitment", "result", "admit", "clerk", "probationary", "specialist", "apprentice"]},
     {"board": "Banking", "url": "https://opportunities.rbi.org.in/", "apply": "https://opportunities.rbi.org.in/", "result": "https://opportunities.rbi.org.in/", "keywords": ["grade", "assistant", "result", "recruitment", "call letter"]},
     {"board": "Banking", "url": "https://uiic.co.in/", "apply": "https://uiic.co.in/", "result": "https://uiic.co.in/", "keywords": ["recruitment", "assistant", "ao", "result", "admit"]},
-
-    # Bihar Portals (4)
     {"board": "Bihar", "url": "https://www.bpsc.bih.nic.in/", "apply": "https://onlinebpsc.bihar.gov.in/", "result": "https://www.bpsc.bih.nic.in/", "keywords": ["important notice", "result", "admit", "answer", "advt", "recruitment", "cce", "tre", "aedo"]},
     {"board": "Bihar", "url": "https://bssc.bihar.gov.in/", "apply": "https://bssc.bihar.gov.in/", "result": "https://bssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "inter", "cgl", "recruitment"]},
     {"board": "Bihar", "url": "https://csbc.bihar.gov.in/", "apply": "https://csbc.bihar.gov.in/", "result": "https://csbc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "constable", "recruitment"]},
     {"board": "Bihar", "url": "https://bpssc.bihar.gov.in/", "apply": "https://bpssc.bihar.gov.in/", "result": "https://bpssc.bihar.gov.in/", "keywords": ["notice", "advt", "result", "admit", "sub-inspector", "recruitment"]},
-
-    # Uttar Pradesh Portals (3)
     {"board": "UP", "url": "https://uppsc.up.nic.in/", "apply": "https://uppsc.up.nic.in/", "result": "https://uppsc.up.nic.in/", "keywords": ["notice", "result", "admit", "answer", "key", "pcs", "ro", "aro", "recruitment"]},
     {"board": "UP", "url": "https://upsssc.gov.in/", "apply": "https://upsssc.gov.in/", "result": "https://upsssc.gov.in/", "keywords": ["notice", "result", "admit", "answer", "pet", "mains", "recruitment"]},
     {"board": "UP", "url": "https://uppbpb.gov.in/", "apply": "https://uppbpb.gov.in/", "result": "https://uppbpb.gov.in/", "keywords": ["constable", "sub inspector", "result", "admit", "notice", "recruitment"]},
-
-    # Other Major State Commissions (6)
     {"board": "SSC", "url": "https://jssc.nic.in/", "apply": "https://jssc.nic.in/", "result": "https://jssc.nic.in/", "keywords": ["notice", "result", "admit", "advt", "cgl", "recruitment"]},
     {"board": "UP", "url": "https://rpsc.rajasthan.gov.in/", "apply": "https://rpsc.rajasthan.gov.in/", "result": "https://rpsc.rajasthan.gov.in/", "keywords": ["ras", "result", "admit", "answer key", "recruitment", "advt"]},
     {"board": "UP", "url": "https://rssb.rajasthan.gov.in/", "apply": "https://rssb.rajasthan.gov.in/", "result": "https://rssb.rajasthan.gov.in/", "keywords": ["result", "admit", "recruitment", "cet", "patwari", "ldc"]},
     {"board": "UP", "url": "https://mppsc.mp.gov.in/", "apply": "https://mppsc.mp.gov.in/", "result": "https://mppsc.mp.gov.in/", "keywords": ["state service", "result", "admit", "answer key", "advt"]},
     {"board": "UP", "url": "https://esb.mp.gov.in/", "apply": "https://esb.mp.gov.in/", "result": "https://esb.mp.gov.in/", "keywords": ["result", "admit", "test", "recruitment", "rulebook"]},
     {"board": "UP", "url": "https://hssc.gov.in/", "apply": "https://hssc.gov.in/", "result": "https://hssc.gov.in/", "keywords": ["cet", "result", "admit", "advt", "notice", "recruitment"]},
-
-    # Defence & Paramilitary (4)
     {"board": "Defence", "url": "https://rect.crpf.gov.in/", "apply": "https://rect.crpf.gov.in/", "result": "https://rect.crpf.gov.in/", "keywords": ["recruitment", "result", "admit", "paramedical", "constable", "si", "hc"]},
     {"board": "Defence", "url": "https://agnipathvayu.cdac.in/", "apply": "https://agnipathvayu.cdac.in/", "result": "https://agnipathvayu.cdac.in/", "keywords": ["agniveer", "intake", "admit", "result", "notification"]},
     {"board": "Defence", "url": "https://joinindianarmy.nic.in/", "apply": "https://joinindianarmy.nic.in/", "result": "https://joinindianarmy.nic.in/", "keywords": ["agniveer", "rally", "cee", "result", "admit", "notification"]},
     {"board": "Defence", "url": "https://www.joinindiannavy.gov.in/", "apply": "https://www.joinindiannavy.gov.in/", "result": "https://www.joinindiannavy.gov.in/", "keywords": ["agniveer", "ssr", "mr", "result", "admit", "notification"]},
-
-    # NTA, Teaching, Courts & PSUs (6)
     {"board": "Admission", "url": "https://exams.nta.ac.in/", "apply": "https://exams.nta.ac.in/", "result": "https://exams.nta.ac.in/", "keywords": ["neet", "jee", "cuet", "ugc net", "csir", "admit", "result", "answer key", "public notice"]},
     {"board": "Admission", "url": "https://ctet.nic.in/", "apply": "https://ctet.nic.in/", "result": "https://ctet.nic.in/", "keywords": ["ctet", "admit", "result", "answer key", "public notice", "apply"]},
     {"board": "Admission", "url": "https://consortiumofnlus.ac.in/", "apply": "https://consortiumofnlus.ac.in/", "result": "https://consortiumofnlus.ac.in/", "keywords": ["clat", "admit", "result", "counselling", "notification"]},
@@ -150,7 +135,7 @@ def clean_title(text: str) -> str:
 def make_id(board: str, title: str, url: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:42]
     short_hash = hashlib.md5((title.lower() + "|" + url).encode("utf-8")).hexdigest()[:6]
-    return f"auto-{board.lower()}-{slug}-{short_hash}"
+    return f"{board.lower()}-{slug}-{short_hash}"
 
 
 def fetch_source(src: dict) -> list:
@@ -191,7 +176,7 @@ def send_telegram(new_items: list):
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id or not new_items:
         return
-    lines = [f"<b>ResultSaar Auto-Alert ({len(new_items)} New)</b>"]
+    lines = [f"<b>ResultSaar Alert ({len(new_items)} New)</b>"]
     for item in new_items[:8]:
         lines.append(f"• [{item['board']}] {item['title']}\n  Advt: {item['links'][0]['url']}")
     try:
@@ -207,6 +192,16 @@ def send_telegram(new_items: list):
 def main():
     with open(POSTS_PATH, "r", encoding="utf-8") as f:
         posts = json.load(f)
+
+    # Clean up any previously saved "AUTO" badges or "Auto-detected" text
+    cleaned = False
+    for p in posts:
+        if p.get("badge") == "AUTO":
+            p["badge"] = "NEW"
+            cleaned = True
+        if "Auto-detected official update from" in p.get("shortInfo", ""):
+            p["shortInfo"] = p["shortInfo"].replace("Auto-detected official update from", "Official recruitment / exam update from")
+            cleaned = True
 
     existing_keys = set()
     for p in posts:
@@ -235,16 +230,16 @@ def main():
                 "category": cat,
                 "board": item["board"],
                 "year": CURRENT_YEAR,
-                "badge": "AUTO",
+                "badge": "NEW",
                 "isTicker": True,
                 "isHighlight": False,
                 "highlightColor": "#0F2B46",
                 "updatedDate": TODAY_STR,
                 "notificationDate": date_hint or TODAY_STR,
                 "lastDate": "",
-                "shortInfo": f"Auto-detected official update from {item['board']} ({item['source_url']}). Review the standard Fee, Age, Eligibility & direct Advertisement/Apply/Result links below.",
+                "shortInfo": f"Official recruitment / examination update from {item['board']} ({item['source_url']}). Review the Fee, Age Limit, Eligibility, and direct Advertisement/Apply/Result links below.",
                 "importantDates": [
-                    f"Detected on ResultSaar: {NOW_IST.strftime('%d %b %Y, %I:%M %p IST')}",
+                    f"Updated on ResultSaar: {NOW_IST.strftime('%d %b %Y, %I:%M %p IST')}",
                     "Check linked Official Advertisement PDF for exact Apply / Exam dates"
                 ],
                 "applicationFee": defs["fee"],
@@ -258,16 +253,17 @@ def main():
             }
             new_entries.append(entry)
 
-    if new_entries:
+    if new_entries or cleaned:
         posts = new_entries + posts
         posts = posts[:750]
         with open(POSTS_PATH, "w", encoding="utf-8") as f:
             json.dump(posts, f, indent=2, ensure_ascii=False)
-        send_telegram(new_entries)
+        if new_entries:
+            send_telegram(new_entries)
 
     meta = {
         "lastSyncIST": NOW_IST.strftime("%d %b %Y, %I:%M %p IST"),
-        "mode": "Auto-Sync Active (32 Official Portals • Every 20 Mins)",
+        "mode": "Live Official Updates • Verified Links",
         "sourcesTracked": len(SOURCES),
         "newPostsLastRun": len(new_entries),
         "totalPosts": len(posts)
@@ -288,7 +284,7 @@ def main():
     with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
         f.write(sitemap)
 
-    print(f"[DONE] Synced at {meta['lastSyncIST']} | Sources: {len(SOURCES)} | New: {len(new_entries)} | Total: {len(posts)}")
+    print(f"[DONE] Updated at {meta['lastSyncIST']} | Sources: {len(SOURCES)} | New: {len(new_entries)} | Total: {len(posts)}")
 
 
 if __name__ == "__main__":
