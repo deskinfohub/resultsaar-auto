@@ -1,5 +1,397 @@
 [
   {
+    "id": "upsc-online-recruitment-application-ora-open-in-6b4576",
+    "title": "Online Recruitment Application (ORA) open_in_new",
+    "shortTitle": "Online Recruitment Application (OR",
+    "category": "latest_jobs",
+    "board": "UPSC",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for UPSC. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS (Male): Rs. 100/- to Rs. 200/- (ORA: Rs. 25/-)",
+      "SC / ST / PwBD / Female: Rs. 0/-"
+    ],
+    "ageLimit": [
+      "21–32 Years (CSE) | 16.5–19.5 (NDA) | 20–25 (CDS/CAPF) | 30–35 (EPFO)",
+      "Relaxation as per UPSC Rules"
+    ],
+    "vacancies": [
+      {
+        "post": "Online Recruitment Application (ORA) open_in_new",
+        "total": "Check Official Advt",
+        "eligibility": "10+2 (NDA) / Bachelor's Degree / Professional Degree (Post-wise)"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://upsconline.nic.in/"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://upsconline.nic.in/"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://www.upsc.gov.in/results/"
+      }
+    ]
+  },
+  {
+    "id": "upsc-e-admit-card-open-in-new-30bf4d",
+    "title": "e-admit Card open_in_new",
+    "shortTitle": "e-admit Card open_in_new",
+    "category": "admit_card",
+    "board": "UPSC",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for UPSC. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS (Male): Rs. 100/- to Rs. 200/- (ORA: Rs. 25/-)",
+      "SC / ST / PwBD / Female: Rs. 0/-"
+    ],
+    "ageLimit": [
+      "21–32 Years (CSE) | 16.5–19.5 (NDA) | 20–25 (CDS/CAPF) | 30–35 (EPFO)",
+      "Relaxation as per UPSC Rules"
+    ],
+    "vacancies": [
+      {
+        "post": "e-admit Card open_in_new",
+        "total": "Check Official Advt",
+        "eligibility": "10+2 (NDA) / Bachelor's Degree / Professional Degree (Post-wise)"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://upsconline.nic.in/"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://upsconline.nic.in/"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://www.upsc.gov.in/results/"
+      }
+    ]
+  },
+  {
+    "id": "banking-policies-rules-guidelines-723b20",
+    "title": "Policies, Rules & Guidelines",
+    "shortTitle": "Policies, Rules & Guidelines",
+    "category": "latest_jobs",
+    "board": "Banking",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for Banking. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 750/- to Rs. 850/-",
+      "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"
+    ],
+    "ageLimit": [
+      "18–28 / 20–30 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "Policies, Rules & Guidelines",
+        "total": "Check Official Advt",
+        "eligibility": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://www.ibps.in/index.php/policies-rules-guidelines/"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://ibpsreg.ibps.in/"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://www.ibps.in/results/"
+      }
+    ]
+  },
+  {
+    "id": "banking-ibps-social-responsibility-4982bb",
+    "title": "IBPS Social Responsibility",
+    "shortTitle": "IBPS Social Responsibility",
+    "category": "latest_jobs",
+    "board": "Banking",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for Banking. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 750/- to Rs. 850/-",
+      "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"
+    ],
+    "ageLimit": [
+      "18–28 / 20–30 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "IBPS Social Responsibility",
+        "total": "Check Official Advt",
+        "eligibility": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://www.ibps.in/index.php/csr/"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://ibpsreg.ibps.in/"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://www.ibps.in/results/"
+      }
+    ]
+  },
+  {
+    "id": "banking-recruitment-results-29dff3",
+    "title": "Recruitment Results",
+    "shortTitle": "Recruitment Results",
+    "category": "results",
+    "board": "Banking",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for Banking. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 750/- to Rs. 850/-",
+      "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"
+    ],
+    "ageLimit": [
+      "18–28 / 20–30 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "Recruitment Results",
+        "total": "Check Official Advt",
+        "eligibility": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://sbi.co.in/web/careers/recruitment-results"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://sbi.co.in/web/careers"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://sbi.co.in/web/careers"
+      }
+    ]
+  },
+  {
+    "id": "banking-recruitment-results-archive-d40ae5",
+    "title": "Recruitment Results & Archive",
+    "shortTitle": "Recruitment Results & Archive",
+    "category": "results",
+    "board": "Banking",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for Banking. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 750/- to Rs. 850/-",
+      "SC / ST / PwBD: Rs. 175/- (SBI: Rs. 0/-)"
+    ],
+    "ageLimit": [
+      "18–28 / 20–30 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "Recruitment Results & Archive",
+        "total": "Check Official Advt",
+        "eligibility": "Bachelor's Degree in any discipline + Computer/Local Language Proficiency"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://sbi.co.in/web/careers/recruitment-results-archive"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://sbi.co.in/web/careers"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://sbi.co.in/web/careers"
+      }
+    ]
+  },
+  {
+    "id": "ssc-supreme-court-of-india-408652",
+    "title": "भारत का सर्वोच्च न्यायालय Supreme Court of India || यतो धर्मस्ततो जय: ||",
+    "shortTitle": "भारत का सर्वोच्च न्यायालय Supreme ",
+    "category": "latest_jobs",
+    "board": "SSC",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for SSC. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 100/-",
+      "SC / ST / PwBD / All Female / ESM: Rs. 0/-"
+    ],
+    "ageLimit": [
+      "Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "भारत का सर्वोच्च न्यायालय Supreme Court of India || यतो धर्मस्ततो जय: ||",
+        "total": "Check Official Advt",
+        "eligibility": "10th / 12th / Graduation (Post-wise as per Official SSC Notification)"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://www.sci.gov.in/"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://www.sci.gov.in/recruitments/"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://www.sci.gov.in/recruitments/"
+      }
+    ]
+  },
+  {
+    "id": "ssc-freejobalert-com-government-jobs-results-a-3925af",
+    "title": "FreeJobAlert.Com Government Jobs | Results | Admit Cards",
+    "shortTitle": "FreeJobAlert.Com Government Jobs |",
+    "category": "admit_card",
+    "board": "SSC",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for SSC. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 08:21 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 100/-",
+      "SC / ST / PwBD / All Female / ESM: Rs. 0/-"
+    ],
+    "ageLimit": [
+      "Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "FreeJobAlert.Com Government Jobs | Results | Admit Cards",
+        "total": "Check Official Advt",
+        "eligibility": "10th / 12th / Graduation (Post-wise as per Official SSC Notification)"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://ssc.gov.in/portal/notices"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://ssc.gov.in/login"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://ssc.gov.in/portal/results"
+      }
+    ]
+  },
+  {
     "id": "ssc-up-cm-kamal-yojna-online-form-2026-4221ff",
     "title": "UP CM Kamal Yojna Online Form 2026",
     "shortTitle": "UP CM Kamal Yojna Online Form 2026",
