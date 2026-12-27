@@ -15,12 +15,12 @@ def clean(t):return re.sub(r'\s+',' ',str(t or '')).strip()
 def safe(u):
  try:
   p=up.urlsplit(u); h=(p.hostname or '').lower().removeprefix('www.')
-  return p.scheme=='https' and not p.username and not p.password and p.port in (None,443) and (h.endswith(('.gov.in','.nic.in','.ac.in','.res.in')) or any(h==x or h.endswith('.'+x) for x in ('ibps.in','sbi.co.in','sbi.bank.in','bank.sbi','rbi.org.in','rrcer.org','rrc-wr.com','sscnwr.org','uiic.co.in','rcfltd.com','bankofmaharashtra.in','nabard.org','indiapostpaymentsbank.com')))
+  return p.scheme=='https' and not p.username and not p.password and p.port in (None,443) and (h.endswith(('.gov.in','.nic.in','.ac.in','.res.in')) or any(h==x or h.endswith('.'+x) for x in ('ibps.in','sbi.co.in','sbi.bank.in','bank.sbi','rbi.org.in','rrcer.org','rrc-wr.com','sscnwr.org','uiic.co.in','rcfltd.com','bankofmaharashtra.in','bankofmaharashtra.bank.in','canarabank.bank.in','aiimspatna.edu.in','nabard.org','indiapostpaymentsbank.com','ippbonline.bank.in')))
  except (ValueError,TypeError):return False
 def canon(u):return up.urlunsplit(up.urlsplit(u)._replace(fragment=''))
 def date(s):
  s=clean(s).replace('–','-')
- for f in ('%Y-%m-%d','%d-%m-%Y','%d/%m/%Y','%d.%m.%Y','%d %b %Y','%d %B %Y','%d %b %y','%d-%b-%Y','%d-%b-%y'):
+ for f in ('%Y-%m-%d','%d-%m-%Y','%d/%m/%Y','%d.%m.%Y','%d %b %Y','%d %B %Y','%d %b %y','%d-%b-%Y','%d-%b-%y','%b/%d/%Y'):
   try:
    d=dt.datetime.strptime(s,f).date()
    if 2000<=d.year<=2100:return d.isoformat()
@@ -51,7 +51,7 @@ def meaningful(t):
  return len(t)>=17 and not re.search(r'privacy policy|contact us|open_in_new|fraudulent websites|trade mark|social responsibility|renewal of .*license|copyright|tender|procurement|website disclaimer',t,re.I) and bool(re.search(r'recruit|result|admit|answer key|response sheet|exam|selection|vacanc|apprentice|candidate|notification|notice|interview|verification|score|cut.off|syllabus|admission|advertisement|\badvt\b|call letter|corrigendum|merit|registration|allotment|application',t,re.I))
 def doclink(u):
  p=up.urlsplit(u); path=up.unquote(p.path).lower()
- return safe(u) and ('.pdf' in path or bool(re.search(r'/(?:notice|notification|recruitment|result|advertisement|admit|call-letter|careers?)[-_][^/]{5,}|recruitment\d+\.html|/documents/\d+/',path)))
+ return safe(u) and ('.pdf' in path or (p.hostname in ('ssc.gov.in','www.ssc.gov.in') and path=='/api/attachment/downloaded' and '.pdf' in p.query.lower()) or (p.hostname in ('canarabank.bank.in','www.canarabank.bank.in') and path.startswith('/documents/d/guest/')) or bool(re.search(r'/(?:notice|notification|recruitment|result|advertisement|admit|call-letter|careers?)[-_][^/]{5,}|recruitment\d+\.html|/documents/\d+/',path)))
 def board(u,b='Other'):
  h=(up.urlsplit(u).hostname or '').removeprefix('www.')
  if 's3waas.gov.in' in h:return b
@@ -80,6 +80,7 @@ def merge(*sets):
    if not r or not safe(r.get('url','')):continue
    k=r['id'];old=out.get(k)
    if old and rank.get(old['evidence'],0)>rank.get(r['evidence'],0):continue
+   if old and old.get('evidence')=='reviewed' and r.get('evidence')=='reviewed' and old.get('checkedDate','')>r.get('checkedDate',''):continue
    if old and not r.get('publishedDate') and old.get('publishedDate'):r=dict(r,publishedDate=old['publishedDate'])
    out[k]=r
  return sorted(out.values(),key=lambda r:(r.get('publishedDate') or '',r['id']),reverse=True)
@@ -97,9 +98,11 @@ def recent(r,now):
  return bool(d and (dt.date.fromisoformat(now)-dt.date.fromisoformat(d)).days in range(31) and r['evidence']!='lead')
 def publish(rows,meta,now=None):
  now=now or today();rows=merge(rows)
+ from repair_rc13 import repair
+ rows=[repair(r,now) for r in rows]
  live=[r for r in rows if recent(r,now)]
  archive=[r for r in rows if not recent(r,now)]
  write(SITE/'posts.json',live);write(SITE/'archive.json',archive)
- meta=dict(meta,release='RC9',asOf=now,totalPosts=len(rows),recentCount=len(live),archiveCount=len(archive),openCount=sum(lifecycle(r,now)=='open' for r in rows))
+ meta=dict(meta,release='RC11',contentRelease='RC17',asOf=now,totalPosts=len(rows),recentCount=len(live),archiveCount=len(archive),openCount=sum(lifecycle(r,now)=='open' for r in rows))
  write(SITE/'sync_meta.json',meta)
  return meta

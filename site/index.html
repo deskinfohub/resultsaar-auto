@@ -1,10 +1,222 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ResultSaar – Government jobs, exam results & admit cards</title><meta name="description" content="Find government recruitment notices, official application dates, results, admit cards and answer keys. Search the ResultSaar notice archive."><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"><script type="module" src="app.js"></script></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResultSaar (resultsaar.in) — Sarkari Jobs, Results, Admit Cards & Answer Keys</title>
+  <meta name="description" content="ResultSaar (resultsaar.in) — Official Government Job Notifications, Last Dates, Results, Admit Cards, Answer Keys & three-year archive for SSC, Railway, UPSC, Banking, Bihar, UP & Defence." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --navy-900: #0B1F36; --navy-800: #0F2B46; --navy-700: #163A5F;
+      --blue-600: #1E40AF; --amber-600: #D97706; --amber-500: #F59E0B; --amber-100: #FEF3C7;
+      --red-600: #DC2626; --green-700: #047857;
+      --bg-page: #F1F5F9; --bg-card: #FFFFFF; --text-main: #0F172A; --text-muted: #475569;
+      --border: #CBD5E1; --radius: 10px; --shadow: 0 2px 8px rgba(15, 43, 70, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg-page); color: var(--text-main); line-height: 1.5; }
+    a { color: var(--blue-600); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+
+    .sync-strip {
+      background: #061322; color: #94A3B8; font-size: 11.5px; padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sync-strip-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .live-dot { display: inline-block; width: 8px; height: 8px; background: #22C55E; border-radius: 50%; margin-right: 6px; }
+
+    .top-header { background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 60%, var(--navy-700) 100%); color: #fff; border-bottom: 4px solid var(--amber-500); }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo {
+      width: 50px; height: 50px; background: linear-gradient(135deg, var(--amber-500), #EA580C);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 21px; color: #fff; border: 2px solid rgba(255,255,255,0.25); flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 25px; font-weight: 800; line-height: 1.1; }
+    .brand-text .domain { font-size: 11.5px; color: var(--amber-100); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .header-search { display: flex; flex: 1; max-width: 440px; min-width: 240px; background: #fff; border-radius: 8px; overflow: hidden; }
+    .header-search input { flex: 1; border: none; outline: none; padding: 10px 12px; font-size: 14px; }
+    .header-search button { background: var(--amber-600); color: #fff; border: none; padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+
+    .main-nav { background: var(--navy-900); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav-list { display: flex; flex-wrap: wrap; list-style: none; }
+    .nav-list li a { display: block; color: #E2E8F0; padding: 11px 15px; font-size: 13.5px; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08); }
+    .nav-list li a:hover, .nav-list li a.active { background: var(--blue-600); color: #fff; text-decoration: none; }
+
+    .ticker-wrap { background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; overflow: hidden; }
+    .ticker-label { background: var(--red-600); color: #fff; font-size: 11px; font-weight: 800; padding: 8px 12px; text-transform: uppercase; flex-shrink: 0; }
+    .ticker-track { display: flex; gap: 28px; white-space: nowrap; padding: 7px 14px; animation: tickerScroll 75s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-track a { font-size: 13px; font-weight: 600; color: var(--navy-800); }
+    @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    main { padding: 18px 0 36px; }
+
+    .promo-banner {
+      background: linear-gradient(135deg, #0F2B46 0%, #1E3A8A 100%); color: #fff;
+      border-radius: var(--radius); padding: 13px 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-left: 5px solid var(--amber-500); box-shadow: var(--shadow);
+    }
+    .promo-banner.compact { padding: 10px 14px; }
+    .promo-badge { display: inline-block; background: var(--amber-500); color: #0F172A; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; margin-bottom: 3px; }
+    .promo-text h3 { font-size: 15px; font-weight: 700; }
+    .promo-text p { font-size: 12.5px; color: #CBD5E1; }
+    .promo-actions { display: flex; align-items: center; gap: 10px; }
+    .promo-btn { background: var(--amber-500); color: #0F172A; font-weight: 800; padding: 8px 14px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+    .promo-close { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 15px; }
+
+    .highlight-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .highlight-card {
+      color: #fff; padding: 12px 10px; border-radius: 8px; font-weight: 700; font-size: 13px;
+      text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px; box-shadow: var(--shadow);
+    }
+    .highlight-card:hover { opacity: 0.94; text-decoration: none; }
+    .highlight-card small { font-size: 10.5px; font-weight: 600; opacity: 0.9; margin-top: 3px; }
+
+    .filter-panel {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 11px 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow);
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .filter-row span { font-size: 11.5px; font-weight: 800; color: var(--text-muted); min-width: 68px; text-transform: uppercase; }
+    .pill { background: #F8FAFC; border: 1px solid var(--border); color: var(--navy-800); padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .pill.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+    .pill.year-active { background: var(--amber-600); color: #fff; border-color: var(--amber-600); }
+
+    .columns-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .col-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .col-header { background: var(--navy-800); color: #fff; padding: 11px 14px; font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--amber-500); }
+    .col-header a { color: var(--amber-100); font-size: 11.5px; font-weight: 700; }
+    .post-list { list-style: none; padding: 4px 0; flex: 1; }
+    .post-list li { padding: 8px 13px; border-bottom: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 3px; font-size: 13.2px; }
+    .post-list li:last-child { border-bottom: none; }
+    .post-row-top { display: flex; align-items: flex-start; gap: 7px; }
+    .post-row-top::before { content: "▸"; color: var(--amber-600); font-weight: 900; flex-shrink: 0; }
+    .post-row-top a { color: var(--navy-900); font-weight: 600; flex: 1; }
+    .post-row-top a:hover { color: var(--blue-600); }
+    .post-submeta { padding-left: 15px; font-size: 11.2px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px; }
+    .deadline-chip { color: #B91C1C; font-weight: 700; background: #FEE2E2; padding: 1px 6px; border-radius: 4px; }
+    .tag-badge { font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: #FEF3C7; color: #92400E; flex-shrink: 0; }
+    .col-footer { background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 9px 14px; text-align: right; }
+    .col-footer a { font-size: 12.5px; font-weight: 700; }
+
+    .detail-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .breadcrumb { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+    .detail-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-bottom: 2px solid #E2E8F0; padding-bottom: 14px; margin-bottom: 16px; }
+    .detail-title { font-size: 22px; font-weight: 800; color: var(--navy-900); }
+    .detail-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+    .detail-actions { display: flex; gap: 8px; }
+    .btn-outline { background: #F8FAFC; border: 1px solid var(--border); color: var(--navy-800); padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .short-info { background: #F8FAFC; border-left: 4px solid var(--blue-600); padding: 12px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 18px; }
+    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13.5px; }
+    .info-table th, .info-table td { border: 1px solid var(--border); padding: 10px 12px; vertical-align: top; }
+    .info-table th { background: var(--navy-800); color: #fff; text-align: left; font-weight: 700; }
+    .info-table .sub-head { background: #E2E8F0; color: var(--navy-900); font-weight: 800; text-align: center; }
+    .info-table ul { padding-left: 18px; }
+    .official-link-btn { display: inline-block; background: var(--blue-600); color: #fff !important; padding: 6px 14px; border-radius: 5px; font-weight: 700; font-size: 12.5px; }
+
+    footer { background: var(--navy-900); color: #CBD5E1; padding: 24px 0; border-top: 4px solid var(--amber-500); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .footer-links a { color: #E2E8F0; }
+    .disclaimer { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: #94A3B8; }
+
+    @media (max-width: 900px) {
+      .highlight-grid { grid-template-columns: repeat(2, 1fr); }
+      .columns-grid { grid-template-columns: 1fr; }
+    }
+  
+/* ResultSaar Table & Link Overflow Fix */
+.links-table, table{width:100%;table-layout:fixed;border-collapse:collapse}
+td,th{overflow-wrap:anywhere;word-break:break-word}
+/* RC10: fields inside the original layout, no replacement theme. */
+    .job-facts{margin:4px 0 0 15px;font-size:11.5px;display:grid;grid-template-columns:1fr;gap:2px;color:var(--text-muted);overflow-wrap:anywhere}
+    .job-facts b{color:var(--navy-900)}.job-links{margin:4px 0 2px 15px;display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;font-weight:700}
+    .job-links a{color:var(--blue-600);text-decoration:underline}.job-links span{color:var(--text-muted);font-weight:400}
+    .col-card,.header-search input{min-width:0}.post-row-top a{min-width:0;overflow-wrap:anywhere}
+    .detail-actions{flex-wrap:wrap}.info-table td,.info-table th{overflow-wrap:anywhere}
+    .filter-row select{max-width:100%;border:1px solid var(--border);border-radius:6px;padding:5px;font:inherit}
+    .pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+    .pagination button:disabled{opacity:.45;cursor:default}.notice-warn{font-size:12px;color:#475569;margin:8px 0}
+    .source-list{list-style:none}.source-list li{padding:7px 0;overflow-wrap:anywhere}
+    .status-link{color:#cbd5e1}.ticker-track:focus-within{animation-play-state:paused}
+    @media(max-width:600px){.header-search{flex-basis:100%;max-width:100%;min-width:0}.header-inner{padding:12px 14px}.detail-card{padding:12px}.info-table th,.info-table td{padding:7px;font-size:12px}.nav-list li a{padding:9px 10px}.promo-actions{flex-wrap:wrap}.highlight-card{overflow-wrap:anywhere}.job-facts{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){.ticker-track{animation:none;overflow:auto;white-space:normal}}
+</style>
+</head>
 <body>
-<header><div class="wrap header"><a class="brand" href="#home" aria-label="ResultSaar home"><span class="logo">RS</span><span><strong>Result<span class="gold">Saar</span></strong><small>Government jobs & exam updates</small></span></a><form id="searchForm" class="search" role="search"><input id="search" type="search" placeholder="Search CGL, BPSC, Railway, IBPS…" aria-label="Search notices"><button>Search</button></form></div></header>
-<nav aria-label="Main navigation"><div class="wrap nav" id="nav"><a href="#home">Home</a><a href="#category/latest_jobs">Latest jobs</a><a href="#category/results">Results</a><a href="#category/admit_card">Admit cards</a><a href="#category/answer_key">Answer keys</a><a href="#category/updates">Exam updates</a><a href="#archive">Archive</a><a href="#sources">Sources</a></div></nav>
-<div class="wrap"><div class="sync" id="sync" aria-live="polite">Loading notice index…</div></div>
-<main class="wrap" id="main" tabindex="-1"><div class="loading">Loading ResultSaar…</div></main>
-<footer><div class="wrap foot"><div><strong>ResultSaar</strong><p>Independent information service. Not a government website.</p></div><div><a href="#sources">Source status</a> · <a href="#about">About & corrections</a></div></div></footer>
-<noscript>JavaScript is required to search this static notice index. Please use the official recruitment portals directly.</noscript>
-</body></html>
+  <div class="sync-strip" hidden style="display:none">
+    <div class="container sync-strip-inner">
+      <div><span class="live-dot"></span><span id="syncStatusText">Loading official index…</span></div>
+      <div id="syncCountText"></div>
+    </div>
+  </div>
+
+  <header class="top-header">
+    <div class="container header-inner">
+      <div class="brand" onclick="navigate('#home')">
+        <div class="brand-logo">RS</div>
+        <div class="brand-text">
+          <h1 id="siteTitle">ResultSaar</h1>
+          <div class="domain" id="siteDomain">WWW.RESULTSAAR.IN</div>
+        </div>
+      </div>
+      <form class="header-search" onsubmit="handleSearchSubmit(event)">
+        <input id="globalSearchInput" aria-label="Search all notices" type="search" placeholder="Search SSC, RRC, BPSC, IBPS, 2026, Answer Key..." />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-list" id="mainNav">
+        <li><a href="#home" data-route="home">Home</a></li>
+        <li><a href="#category/latest_jobs" data-route="latest_jobs">Latest Jobs</a></li>
+        <li><a href="#category/admit_card" data-route="admit_card">Admit Card</a></li>
+        <li><a href="#category/results" data-route="results">Results</a></li>
+        <li><a href="#category/answer_key" data-route="answer_key">Answer Key</a></li>
+        <li><a href="#category/syllabus" data-route="syllabus">Syllabus</a></li>
+        <li><a href="#category/admission" data-route="admission">Admission</a></li>
+        <li><a href="#archive" data-route="archive">Archive</a></li><li><a href="#category/updates" data-route="updates">Updates</a></li>
+        <li><a href="#contact" data-route="contact">Contact Us</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="ticker-wrap" hidden style="display:none">
+    <div class="ticker-label">Live Updates</div>
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <main class="container" id="appRoot"></main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong style="color:#fff;font-size:15px;">ResultSaar (resultsaar.in)</strong>
+          <div>Auto-Updated Sarkari Jobs, Results, Admit Cards & Searchable Official Archive.</div>
+        </div>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#category/latest_jobs">Latest Jobs</a>
+          <a href="#category/results">Results</a>
+          <a href="#category/admit_card">Admit Card</a>
+          <a href="#archive">Archive</a><a href="#sources">Official sources & sync</a><a href="#contact">Contact & Disclaimer</a>
+        </div>
+      </div>
+      <div class="disclaimer">
+        Disclaimer: ResultSaar (resultsaar.in) is an independent information portal not affiliated with any Government agency. Always verify dates, fees, and eligibility on the official recruitment links provided in each post.
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=rc17" defer></script>
+</body>
+</html>

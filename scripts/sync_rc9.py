@@ -2,7 +2,7 @@
 from engine import *
 import argparse,concurrent.futures,urllib.request as ur,urllib.error,urllib.robotparser as rp,time
 from html.parser import HTMLParser
-UA='ResultSaarNoticeIndex/9.0 (+https://resultsaar.in/)'
+UA='ResultSaarNoticeIndex/11.0 (+https://resultsaar.in/)'
 class Node:
  def __init__(self,tag='',attrs=(),parent=None):self.tag=tag;self.attrs=dict(attrs);self.parent=parent;self.children=[]
  def text(self):return clean(' '.join(x.text() if isinstance(x,Node) else x for x in self.children))
@@ -41,7 +41,7 @@ def get(u,allowed=safe,limit=3_000_000):
 def parse_page(s,u,b):
  tree=Tree(s).root;out=[];seen=set()
  # Explicit registration windows, in a named official IBPS table only.
- if up.urlsplit(u).hostname in ('www.ibps.in','ibps.in') and up.urlsplit(u).path.rstrip('/')=='/recruitment':
+ if up.urlsplit(u).hostname in ('www.ibps.in','ibps.in') and up.urlsplit(u).path.rstrip('/') in ('/recruitment','/index.php/recruitment'):
   for tr in tree.all('tr'):
    cells=[x.text() for x in tr.all('td')]
    if len(cells)<4:continue
@@ -51,9 +51,39 @@ def parse_page(s,u,b):
    if not meaningful(t):continue
    links=[up.urljoin(u,x.attrs.get('href','')) for x in tr.all('a')]
    link=next((x for x in links if safe(x) and x!=u),u)
-   r=record(t,u,b,'','official_index',source=u,category='latest_jobs',startDate=a,lastDate=z,checkedDate=today(),summary='Registration dates from the official IBPS listing.',linkLabel='Official recruitment listing')
+   r=record(t,'https://www.ibps.in/recruitment/',b,'','official_index',source=u,category='latest_jobs',startDate=a,lastDate=z,checkedDate=today(),summary='Registration dates from the official IBPS listing.',linkLabel='Official recruitment listing')
    if safe(link) and link!=u:r['applyUrl']=link
    if r:out.append(r)
+ # RCF publishes job-specific tables under a heading, with generic link labels.
+ if up.urlsplit(u).hostname in ('rcfltd.com','www.rcfltd.com'):
+  def blocks(node):
+   for x in node.children:
+    if isinstance(x,Node):
+     if x.tag in ('h2','h3','h4','h5','h6','table'):yield x
+     else:yield from blocks(x)
+  heading='';start='';end='';apply='';notice=''
+  def emit():
+   if not (heading and start and end and start<=end and notice and meaningful(heading)):return
+   r=record(heading,notice,b,'','official_index',source=u,category='latest_jobs',startDate=start,lastDate=end,checkedDate=today(),notificationUrl=notice,summary='Registration window and notice link from the RCF recruitment page.')
+   if r:
+    if apply:r['applyUrl']=apply
+    if r['id'] not in seen:seen.add(r['id']);out.append(r)
+  def first_date(t):
+   m=re.search(D,t,re.I);return date(m[0]) if m else ''
+  for x in blocks(tree):
+   if x.tag!='table':
+    emit();heading=x.text();start=end=apply=notice='';continue
+   for tr in x.all('tr'):
+    cells=list(tr.all('td'))
+    if len(cells)<2:continue
+    label=cells[0].text().casefold();value=cells[1].text()
+    if 'commencement' in label and 'registration' in label:start=first_date(value)
+    elif 'last date' in label and 'registration' in label:end=first_date(value)
+    elif 'apply online' in label or 'download advertisement' in label or 'download detailed advertisement' in label or 'download revised detailed advertisement' in label:
+     href=next((up.urljoin(u,a.attrs.get('href','')) for a in cells[1].all('a') if safe(up.urljoin(u,a.attrs.get('href','')))), '')
+     if 'apply online' in label and href:apply=href
+     elif doclink(href):notice=href
+  emit()
  for a in tree.all('a'):
   link=up.urljoin(u,a.attrs.get('href',''));t=a.text()
   if not safe(link) or link.rstrip('/')==u.rstrip('/'):continue
@@ -68,6 +98,16 @@ def parse_page(s,u,b):
    if not meaningful(t) or t.lower() in ('important notice','advertisement','view advertisement','view notice'):
     choices=[x for x in cells if meaningful(x)]
     if choices:t=max(choices,key=len)
+  # NTA often labels its official PDF anchors Read More. Recover only a single
+  # contextual notice subject, never a date inferred from a filename.
+  if not meaningful(t) and up.urlsplit(link).hostname in ('nta.ac.in','www.nta.ac.in') and '/download/notice/' in up.urlsplit(link).path.lower():
+   n=a.parent
+   for _ in range(5):
+    if not n:break
+    if n.tag in ('li','p','div') and len(list(n.all('a')))==1:
+     subject=clean(re.sub(r'\b(?:Read More|Download|View PDF)\s*$','',n.text(),flags=re.I))
+     if 17<=len(subject)<=350 and meaningful(subject):t=subject;break
+    n=n.parent
   if not meaningful(t):continue
   # A date on the link or in its table row is publication evidence, not a deadline.
   if not doclink(link) and not (d and up.urlsplit(link).hostname==up.urlsplit(u).hostname and len(up.urlsplit(link).path.strip('/'))>8):continue
@@ -120,6 +160,34 @@ def secondary():
    health.append(dict(url=seed,status='discovery_only',candidates=len(official)))
   except Exception as e:health.append(dict(url=seed,status='failed',error=str(e)[:180],candidates=0))
  return found,health
+def cycle_url(u):
+ if not u:return ''
+ p=up.urlsplit(u);return (p.hostname or '').lower()+re.sub(r'/index\.php$','',p.path.rstrip('/'),flags=re.I).rstrip('/')
+def reconcile_cycles(fresh,existing):
+ byid={x['id']:x for x in existing}
+ byapp={(cycle_url(x.get('applyUrl','')),x.get('startDate')):x for x in existing if x.get('applyUrl') and x.get('startDate')}
+ out=[]
+ for r in fresh:
+  r=dict(r)
+  if r['category']=='latest_jobs' and r.get('startDate'):
+   match=byapp.get((cycle_url(r.get('applyUrl','')),r['startDate'])) if r.get('applyUrl') else None
+   old=match or byid.get(r['id'])
+   if old and old.get('startDate') and old['startDate']!=r['startDate']:
+    # An identical generic IBPS title can reappear in a later recruitment cycle.
+    r['id']=hashlib.sha256((r['id']+'|'+r['startDate']).encode()).hexdigest()[:20]
+   elif old and old.get('startDate')==r.get('startDate'):
+    r['id']=old['id']
+    if old['evidence']=='reviewed':
+     # Never replace detailed review with a thin index. If a new registration window
+     # disagrees, retain the original evidence and surface the conflict for verification.
+     merged=dict(old)
+     if r.get('lastDate') and r['lastDate']!=old.get('lastDate'):
+      merged['dateConflict']=True
+      merged['summary']='The official source lists a different closing date ('+r['lastDate']+'). Confirm the latest deadline before applying.'
+      merged['checkedDate']=r.get('checkedDate',old.get('checkedDate',''))
+     r=merged
+  out.append(r)
+ return out
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--offline',action='store_true');ap.add_argument('--as-of');ap.add_argument('--skip-secondary',action='store_true');args=ap.parse_args()
  base=read(DATA/'legacy_index.json',[]);reviewed=read(DATA/'reviewed.json',[]);previous=read(DATA/'discovered.json',[])
@@ -130,12 +198,18 @@ def main():
   if not args.skip_secondary:
    new,h=secondary();fresh+=new;health+=h
   # Failed checks do not erase previous data. Do not claim automatic sync succeeded if all sources failed.
+  existing=read(SITE/'posts.json',[])+read(SITE/'archive.json',[])
+  fresh=reconcile_cycles(fresh,merge(previous,existing,reviewed))
+  # Persist conflict flags on matching reviewed rows, keeping other verified details.
+  reviewed=merge(reviewed,[r for r in fresh if r.get('evidence')=='reviewed'])
+  write(DATA/'reviewed.json',reviewed)
   previous=merge(previous,fresh);write(DATA/'discovered.json',previous)
   meta={'lastAttemptIST':dt.datetime.now(IST).isoformat(timespec='minutes'),'sourceCandidates':health,'sourcesTracked':len(srcs),'successfulSources':sum(x['status']=='ok' for x in health)}
   old=read(SITE/'sync_meta.json',{})
   meta['lastSyncIST']=meta['lastAttemptIST'] if meta['successfulSources'] else old.get('lastSyncIST','')
  else:
-  meta={'lastSyncIST':'','lastAttemptIST':'','sourcesTracked':len(srcs),'successfulSources':0,'sourceCandidates':[],'note':'Initial packaged snapshot; live automation not yet run on this release.'}
- m=publish(merge(base,previous,reviewed),meta,args.as_of)
+  meta=read(SITE/'sync_meta.json',{}) or {'lastSyncIST':'','lastAttemptIST':'','sourcesTracked':len(srcs),'successfulSources':0,'sourceCandidates':[],'note':'No completed automated check.'}
+ existing=read(SITE/'posts.json',[])+read(SITE/'archive.json',[])
+ m=publish(merge(existing,base,previous,reviewed),meta,args.as_of)
  print(json.dumps({k:v for k,v in m.items() if k!='sourceCandidates'},indent=2))
 if __name__=='__main__':main()

@@ -20,12 +20,12 @@ jobs:
       - name: Check official sources and bounded discovery
         run: python scripts/sync_rc9.py
       - name: Validate public output
-        run: python scripts/validate_rc9.py
+        run: python scripts/validate_rc11.py
       - name: Commit only sanitized index and public site
         run: |
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
-          git add site/posts.json site/archive.json site/sync_meta.json data/discovered.json
+          git add site/posts.json site/archive.json site/sync_meta.json data/discovered.json data/reviewed.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Refresh ResultSaar notice index"
           git pull --rebase origin main
