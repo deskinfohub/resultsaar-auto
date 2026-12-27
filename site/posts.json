@@ -1,5 +1,54 @@
 [
   {
+    "id": "ssc-18-admit-cards-results-keys-last-24-hrs-7f7fb2",
+    "title": "18 Admit cards, results & keys last 24 hrs",
+    "shortTitle": "18 Admit cards, results & keys las",
+    "category": "admit_card",
+    "board": "SSC",
+    "year": 2026,
+    "badge": "NEW",
+    "isTicker": true,
+    "isHighlight": false,
+    "highlightColor": "#0F2B46",
+    "updatedDate": "27 Dec 2026",
+    "notificationDate": "27 Dec 2026",
+    "lastDate": "",
+    "shortInfo": "Official recruitment / examination update for SSC. Review the Fee, Age Limit, Eligibility, and direct official links below.",
+    "importantDates": [
+      "Updated on ResultSaar: 27 Dec 2026, 10:10 AM IST",
+      "Verify exact schedule on the linked official portal or PDF"
+    ],
+    "applicationFee": [
+      "General / OBC / EWS: Rs. 100/-",
+      "SC / ST / PwBD / All Female / ESM: Rs. 0/-"
+    ],
+    "ageLimit": [
+      "Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)",
+      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
+    ],
+    "vacancies": [
+      {
+        "post": "18 Admit cards, results & keys last 24 hrs",
+        "total": "Check Official Advt",
+        "eligibility": "10th / 12th / Graduation (Post-wise as per Official SSC Notification)"
+      }
+    ],
+    "links": [
+      {
+        "label": "Download Official Advertisement / Notice",
+        "url": "https://ssc.gov.in/portal/notices"
+      },
+      {
+        "label": "Apply Online / Candidate Login",
+        "url": "https://ssc.gov.in/login"
+      },
+      {
+        "label": "Check Result / Admit Card / Answer Key",
+        "url": "https://ssc.gov.in/portal/results"
+      }
+    ]
+  },
+  {
     "id": "upsc-online-recruitment-application-ora-open-in-6b4576",
     "title": "Online Recruitment Application (ORA) open_in_new",
     "shortTitle": "Online Recruitment Application (OR",
@@ -73084,55 +73133,6 @@
       {
         "label": "Check Result / Admit Card / Answer Key",
         "url": "https://www.upsc.gov.in/results/"
-      }
-    ]
-  },
-  {
-    "id": "ssc-up-btc-deled-2024-first-semester-result-7b22e4",
-    "title": "UP BTC DELED 2024 First Semester Result",
-    "shortTitle": "UP BTC DELED 2024 First Semester R",
-    "category": "results",
-    "board": "SSC",
-    "year": 2024,
-    "badge": "2024",
-    "isTicker": false,
-    "isHighlight": false,
-    "highlightColor": "#0F2B46",
-    "updatedDate": "Archive 2024",
-    "notificationDate": "2024 Cycle",
-    "lastDate": "",
-    "shortInfo": "Official SSC recruitment / examination update for 2024. Check Fee, Age Limit, Eligibility, and direct official links below.",
-    "importantDates": [
-      "Exam / Recruitment Year: 2024",
-      "Verify exact schedule on the official portal linked below"
-    ],
-    "applicationFee": [
-      "General / OBC / EWS: Rs. 100/-",
-      "SC / ST / PwBD / All Female / ESM: Rs. 0/-"
-    ],
-    "ageLimit": [
-      "Minimum Age: 18 Years | Maximum Age: 23–32 Years (Post-wise)",
-      "Relaxation: SC/ST +5 Yrs, OBC +3 Yrs, PwBD +10 Yrs"
-    ],
-    "vacancies": [
-      {
-        "post": "UP BTC DELED 2024 First Semester Result",
-        "total": "Check Official Advt",
-        "eligibility": "10th / 12th / Graduation (Post-wise as per Official Notification)"
-      }
-    ],
-    "links": [
-      {
-        "label": "Download Official Advertisement / Notice",
-        "url": "https://ssc.gov.in/login"
-      },
-      {
-        "label": "Apply Online / Candidate Login",
-        "url": "https://ssc.gov.in/login"
-      },
-      {
-        "label": "Check Result / Admit Card / Answer Key",
-        "url": "https://ssc.gov.in/portal/results"
       }
     ]
   }
