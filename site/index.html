@@ -231,7 +231,7 @@ td,th{overflow-wrap:anywhere;word-break:break-word}
         if (metaRes.ok) SYNC_META = await metaRes.json();
       } catch (e) {}
       if (SYNC_META) {
-        document.getElementById("syncStatusText").textContent = "Last Updated: " + SYNC_META.lastSyncIST;
+        const _st=document.getElementById("syncStatusText"); if(_st){_st.textContent=""; _st.style.display="none";}
       }
       document.getElementById("syncCountText").textContent = POSTS_DATA.length + " Verified Notifications (2023–2026)";
       renderTicker();
@@ -277,7 +277,7 @@ td,th{overflow-wrap:anywhere;word-break:break-word}
     function renderTicker() {
       const items = POSTS_DATA.filter(p => p.isTicker);
       const list = items.length ? items : POSTS_DATA.slice(0, 6);
-      const html = list.map(p => `<a href="#post/${p.id}">● ${p.title}${p.lastDate ? " [Last Date: " + p.lastDate + "]" : ""}</a>`).join("");
+      function isWithinDays(d,days=3){const t=Date.parse(d);return !Number.isNaN(t)&&(Date.now()-t)<=days*864e5;} const html = list.map(p => `<a href="#post/${p.id}">● ${p.title}${p.lastDate ? " [Last Date: " + p.lastDate + "]" : ""}</a>`).join("");
       document.getElementById("tickerTrack").innerHTML = html + html;
     }
 
@@ -290,7 +290,7 @@ td,th{overflow-wrap:anywhere;word-break:break-word}
         <li>
           <div class="post-row-top">
             <a href="#post/${p.id}">${p.title}</a>
-            ${p.badge ? `<span class="tag-badge">${p.badge}</span>` : ""}
+            ${(p.badge && (p.badge.toUpperCase()!=="NEW" || isWithinDays(p.date||p.updatedAt||p.notificationDate,3))) ? `<span class="tag-badge">${p.badge}</span>` : ""}
           </div>
           <div class="post-submeta">
             <span>${p.board} • ${p.updatedDate}</span>
@@ -313,9 +313,9 @@ td,th{overflow-wrap:anywhere;word-break:break-word}
         const list = filtered.filter(p => p.category === catKey);
         return `
           <section class="col-card">
-            <div class="col-header"><span>${CATEGORY_META[catKey].label} (${list.length})</span><a href="#category/${catKey}">View All →</a></div>
+            <div class="col-header"><span>${CATEGORY_META[catKey].label}</span><a href="#category/${catKey}">View All →</a></div>
             <ul class="post-list">${list.length ? list.slice(0, 12).map(renderPostItem).join("") : '<li style="color:#64748B;padding:12px;">No records match filter.</li>'}</ul>
-            <div class="col-footer"><a href="#category/${catKey}">See all ${list.length} ${CATEGORY_META[catKey].label} →</a></div>
+            <div class="col-footer"><a href="#category/${catKey}">See all ${CATEGORY_META[catKey].label} →</a></div>
           </section>`;
       }
 
