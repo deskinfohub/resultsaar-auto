@@ -1,7 +1,7 @@
 {
   "siteName": "ResultSaar",
   "domain": "resultsaar.in",
-  "tagline": "Fastest Verified Sarkari Jobs, Results, Admit Cards & Answer Keys",
+  "tagline": "Government jobs, results, admit cards and answer keys",
   "contactEmail": "contact@resultsaar.in",
   "showExamSaarPromo": true,
   "allowUserDismiss": true,
@@ -9,7 +9,7 @@
     "brandName": "ExamSaar",
     "badge": "PARTNER PREP APP",
     "headline": "Preparing for SSC, UPSC EPFO, Railway or State Exams?",
-    "subtext": "Practice bilingual PYQs, chapter-wise tests, Static GK & Current Affairs on ExamSaar — built for serious aspirants.",
+    "subtext": "Practice bilingual PYQs, chapter-wise tests, Static GK & Current Affairs on ExamSaar \u2014 built for serious aspirants.",
     "ctaText": "Explore ExamSaar",
     "ctaUrl": "https://resultsaar.in/#examsaar"
   }

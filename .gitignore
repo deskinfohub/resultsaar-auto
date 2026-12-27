@@ -1,0 +1,7 @@
+
+.pdf-cache/
+__pycache__/
+archive/
+*.tmp
+.pdf-cache/
+__pycache__/

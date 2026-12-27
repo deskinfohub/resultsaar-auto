@@ -1,8 +1,10 @@
 /posts.json
   Cache-Control: public, max-age=60, must-revalidate
-/config.json
+/archive.json
   Cache-Control: public, max-age=60, must-revalidate
 /sync_meta.json
+  Cache-Control: public, max-age=60, must-revalidate
+/config.json
   Cache-Control: public, max-age=60, must-revalidate
 /*
   X-Frame-Options: DENY
