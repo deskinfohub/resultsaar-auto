@@ -4,7 +4,7 @@ from engine import *
 def main():
  current=read(SITE/'posts.json',[])+read(SITE/'archive.json',[])
  base=read(DATA/'rc17_baseline.json',[])
- changes=read(DATA/'rc17_verified_records.json',[])
+ changes=read(DATA/'rc17_verified_records.json',[])+read(DATA/'rc18_verified_records.json',[])
  assert base and changes
  for r in changes:
   for k in ('url','sourceUrl','notificationUrl','applyUrl'):
@@ -20,11 +20,11 @@ def main():
  meta=read(SITE/'sync_meta.json',{})
  sources=read(DATA/'sources.json',[])
  known={s['url'] for s in sources}
- for s in read(DATA/'rc11_sources.json',[])+read(DATA/'rc17_sources.json',[]):
+ for s in read(DATA/'rc11_sources.json',[])+read(DATA/'rc17_sources.json',[])+read(DATA/'rc18_sources.json',[]):
   if s['url'] not in known:
    assert safe(s['url']);sources.append(s);known.add(s['url'])
  write(DATA/'sources.json',sources);write(SITE/'sources.json',sources)
- meta['sourcesTracked']=len(sources);meta['contentRelease']='RC17'
+ meta['sourcesTracked']=len(sources);meta['contentRelease']='RC18'
  m=publish(rows,meta)
- print('RC17 merged:',m['totalPosts'],'records,',m['openCount'],'listed open')
+ print('RC18 merged:',m['totalPosts'],'records,',m['openCount'],'listed open')
 if __name__=='__main__':main()

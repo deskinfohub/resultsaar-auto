@@ -1,7 +1,14 @@
 name: ResultSaar Auto-Sync Official Portals
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '7,27,47 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auto-sync.yml'
+      - 'scripts/sync_rc9.py'
+      - 'scripts/engine.py'
+      - 'data/sources.json'
   workflow_dispatch:
 concurrency:
   group: resultsaar-main-sync
@@ -18,11 +25,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check official sources and bounded discovery
-        run: python scripts/sync_rc9.py
+        run: python scripts/sync_rc9.py --skip-secondary
       - name: Validate public output
         run: python scripts/validate_rc11.py
       - name: Commit only sanitized index and public site
         run: |
+          set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
           git add site/posts.json site/archive.json site/sync_meta.json data/discovered.json data/reviewed.json

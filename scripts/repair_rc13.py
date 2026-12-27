@@ -12,6 +12,6 @@ def repair(row, now):
    r['category']='admit_card';r['classificationReview']='Explicit admit card in title'
  # Avoid mislabeling rejection, verification, revised-vacancy and skill-test notices as new recruitment.
  if r.get('category')=='latest_jobs' and r.get('evidence')!='reviewed':
-  if re.search(r'\b(?:rejection lists?|rejected candidates?|document(?:s)? verification|tentative EQ accept list|updated final vacancies|physical measurement|typing test|skill test|shorthand test|requisition proforma)\b',t,re.I):
+  if re.search(r'\b(?:rejection lists?|rejected candidates?|invalid applications|fake news|modification window|reserve list|proforma for submitting requisitions|declaration of final recruitment|tentative vacancy|final vacancies|extension in receiving date|change of recruitment cent(?:er|re)|selection panel|one time registration|document(?:s)? verification|tentative EQ accept list|updated final vacancies|physical measurement|typing test|skill test|shorthand test|requisition proforma)\b',t,re.I):
    r['category']='updates';r['classificationReview']='Lifecycle/update notice, not a fresh vacancy'
  return r

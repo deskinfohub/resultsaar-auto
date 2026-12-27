@@ -2,7 +2,7 @@
 from engine import *
 import argparse,concurrent.futures,urllib.request as ur,urllib.error,urllib.robotparser as rp,time
 from html.parser import HTMLParser
-UA='ResultSaarNoticeIndex/11.0 (+https://resultsaar.in/)'
+UA='ResultSaarNoticeIndex/18.0 (+https://resultsaar.in/)'
 class Node:
  def __init__(self,tag='',attrs=(),parent=None):self.tag=tag;self.attrs=dict(attrs);self.parent=parent;self.children=[]
  def text(self):return clean(' '.join(x.text() if isinstance(x,Node) else x for x in self.children))
@@ -54,6 +54,35 @@ def parse_page(s,u,b):
    r=record(t,'https://www.ibps.in/recruitment/',b,'','official_index',source=u,category='latest_jobs',startDate=a,lastDate=z,checkedDate=today(),summary='Registration dates from the official IBPS listing.',linkLabel='Official recruitment listing')
    if safe(link) and link!=u:r['applyUrl']=link
    if r:out.append(r)
+ # IIM Trichy publishes a sequence of recruitment headings with explicitly labelled
+ # advertisement/open/close dates and document links. Do not mix adjacent vacancies.
+ if up.urlsplit(u).hostname in ('www.iimtrichy.ac.in','iimtrichy.ac.in') and 'careers-non-teaching' in up.urlsplit(u).path:
+  sections=[];current=None
+  def walk(n):
+   nonlocal current
+   for x in n.children:
+    if not isinstance(x,Node):
+     if current is not None:current[1].append(x)
+     continue
+    if x.tag in ('h1','h2','h3','h4'):
+     current=[x.text(),[],[]];sections.append(current)
+    elif x.tag=='a' and current is not None:
+     current[2].append((x.text(),up.urljoin(u,x.attrs.get('href',''))));current[1].append(x.text())
+    else:walk(x)
+  walk(tree)
+  def field(text,label):
+   m=re.search(label+r'\s*:\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?[,]?\s+202[0-9]|'+D+r')',text,re.I)
+   return date(m[1]) if m else ''
+  for title,parts,links in sections:
+   if not meaningful(title) or re.search(r'archive|result|selection|interview',title,re.I):continue
+   tx=clean(' '.join(parts));posted=field(tx,'Date of advertisement');start=field(tx,'Opening date for online application');end=field(tx,'Closing date for submission of online application')
+   notice=next((v for label,v in links if safe(v) and doclink(v) and not re.search('result|selection',label,re.I)), '')
+   apply=next((v for label,v in links if safe(v) and re.search('apply online',label,re.I)), '')
+   if not (notice and posted and start and end and start<=end):continue
+   r=record(title,notice,b,posted,'official_index',source=u,category='latest_jobs',startDate=start,lastDate=end,checkedDate=today(),notificationUrl=notice,summary='Advertisement and application dates from the official institute recruitment page.')
+   if r:
+    if apply:r['applyUrl']=apply
+    if r['id'] not in seen:seen.add(r['id']);out.append(r)
  # RCF publishes job-specific tables under a heading, with generic link labels.
  if up.urlsplit(u).hostname in ('rcfltd.com','www.rcfltd.com'):
   def blocks(node):
@@ -98,6 +127,20 @@ def parse_page(s,u,b):
    if not meaningful(t) or t.lower() in ('important notice','advertisement','view advertisement','view notice'):
     choices=[x for x in cells if meaningful(x)]
     if choices:t=max(choices,key=len)
+  # For notice cards with a labelled publication date, keep the exact enclosing subject.
+  if not d or not meaningful(t):
+   n=a.parent
+   for _ in range(4):
+    if not n:break
+    if n.tag in ('li','p','div','article') and len(list(n.all('a')))==1:
+     tx=n.text()
+     m=re.search(r'(?:^|\s)(?:Date|Posted on|Published on|Upload date)\s*[:–-]\s*('+D+r')',tx,re.I)
+     if m:
+      subject=clean(re.sub(r'(?:Date|Posted on|Published on|Upload date)\s*[:–-]\s*'+D,'',tx,flags=re.I))
+      subject=clean(re.sub(r'\b(?:View|Download|Read More|Click Here|More\.\.)\s*$','',subject,flags=re.I))
+      if 17<=len(subject)<=350 and meaningful(subject):
+       d=d or date(m[1]);t=t if meaningful(t) else subject;break
+    n=n.parent
   # NTA often labels its official PDF anchors Read More. Recover only a single
   # contextual notice subject, never a date inferred from a filename.
   if not meaningful(t) and up.urlsplit(link).hostname in ('nta.ac.in','www.nta.ac.in') and '/download/notice/' in up.urlsplit(link).path.lower():
@@ -111,7 +154,11 @@ def parse_page(s,u,b):
   if not meaningful(t):continue
   # A date on the link or in its table row is publication evidence, not a deadline.
   if not doclink(link) and not (d and up.urlsplit(link).hostname==up.urlsplit(u).hostname and len(up.urlsplit(link).path.strip('/'))>8):continue
-  if not d:d=title_date(t)
+  if not d:
+   d=title_date(t)
+   if not d and re.match(r'^(?:Detailed advertisement|Advertisement|Advt\.?(?: No\.?)?)',t,re.I) and category(t)=='latest_jobs':
+    m=re.search(r'\bdated\s*[:–-]?\s*('+D+r')',t,re.I)
+    if m:d=date(m[1])
   r=record(t,link,board(link,b),d,'official_index' if d else 'lead',source=u,checkedDate=today())
   if r and r['id'] not in seen:seen.add(r['id']);out.append(r)
  return out
@@ -165,10 +212,15 @@ def cycle_url(u):
  p=up.urlsplit(u);return (p.hostname or '').lower()+re.sub(r'/index\.php$','',p.path.rstrip('/'),flags=re.I).rstrip('/')
 def reconcile_cycles(fresh,existing):
  byid={x['id']:x for x in existing}
+ def doc_key(u):
+  p=up.urlsplit(u);return (p.hostname or '').removeprefix('www.').lower(),up.unquote(p.path),p.query
+ bydoc={doc_key(x['url']):x for x in existing if doclink(x['url'])}
+
  byapp={(cycle_url(x.get('applyUrl','')),x.get('startDate')):x for x in existing if x.get('applyUrl') and x.get('startDate')}
  out=[]
  for r in fresh:
   r=dict(r)
+  if doclink(r['url']) and doc_key(r['url']) in bydoc:r['id']=bydoc[doc_key(r['url'])]['id']
   if r['category']=='latest_jobs' and r.get('startDate'):
    match=byapp.get((cycle_url(r.get('applyUrl','')),r['startDate'])) if r.get('applyUrl') else None
    old=match or byid.get(r['id'])
@@ -204,7 +256,8 @@ def main():
   reviewed=merge(reviewed,[r for r in fresh if r.get('evidence')=='reviewed'])
   write(DATA/'reviewed.json',reviewed)
   previous=merge(previous,fresh);write(DATA/'discovered.json',previous)
-  meta={'lastAttemptIST':dt.datetime.now(IST).isoformat(timespec='minutes'),'sourceCandidates':health,'sourcesTracked':len(srcs),'successfulSources':sum(x['status']=='ok' for x in health)}
+  before={x['id'] for x in existing};new_public=[r for r in fresh if r['id'] not in before and r['evidence'] in ('reviewed','official_index') and (r.get('publishedDate') or r.get('startDate'))]
+  meta={'newOfficialRecords':len({r['id'] for r in new_public}),'lastAttemptIST':dt.datetime.now(IST).isoformat(timespec='minutes'),'sourceCandidates':health,'sourcesTracked':len(srcs),'successfulSources':sum(x['status']=='ok' for x in health)}
   old=read(SITE/'sync_meta.json',{})
   meta['lastSyncIST']=meta['lastAttemptIST'] if meta['successfulSources'] else old.get('lastSyncIST','')
  else:

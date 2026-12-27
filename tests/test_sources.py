@@ -20,3 +20,16 @@ assert reconcile_cycles([new],[old])[0]['id']!=old['id']
 ibps='<table><tr><td>RCF</td><td>Recruitment for Officer Finance</td><td>24-Dec-26</td><td>09-Jan-27</td></tr></table>'
 assert parse_page(ibps,'https://www.ibps.in/index.php/recruitment/','Banking')[0]['lastDate']=='2027-01-09'
 print('PASS: RCF contextual recruitment parser, alternate IBPS path, cycle identity and conflict preservation')
+# Simulated newly published official recruitment: explicit dates and official PDF.
+new_html='<h2>Recruitment of Academic Associates</h2><p>Date of advertisement: December 26th, 2026</p><p>Opening date for online application: December 27th, 2026</p><p>Closing date for submission of online application: January 20, 2027</p><p><a href="/notice-new.pdf">Click here</a></p><p><a href="https://ntcareers.iimtrichy.ac.in/jobportal/login">Apply online</a></p>'
+r=parse_page(new_html,'https://www.iimtrichy.ac.in/en/careers-non-teaching','Education')
+assert len(r)==1 and r[0]['publishedDate']=='2026-12-26' and r[0]['startDate']=='2026-12-27' and r[0]['lastDate']=='2027-01-20'
+assert lifecycle(r[0],'2026-12-27')=='open'
+assert len(merge(r,r))==1
+# Date must not be guessed from a PDF filename or undated link.
+assert not parse_page('<h2>Recruitment of Academic Associates</h2><a href="/20261227.pdf">Click here</a>','https://www.iimtrichy.ac.in/en/careers-non-teaching','Education')
+assert category('उप निरीक्षक नागरिक पुलिस एवं समकक्ष पदों पर सीधी भर्ती की विज्ञप्ति')=='latest_jobs'
+# Card with a single official notice link and its own labelled date.
+r=parse_page('<div>Recruitment of Assistant Officers <span>Date : 26-12-2026</span><a href="/notice.pdf">View</a></div>','https://www.uppbpb.gov.in/home/notice','UP')
+assert len(r)==1 and r[0]['publishedDate']=='2026-12-26' and r[0]['evidence']=='official_index'
+print('PASS: dated official card, Hindi categories, IIM heading dates, automatic new recruitment deduplication')

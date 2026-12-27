@@ -19,8 +19,8 @@ def safe(u):
  except (ValueError,TypeError):return False
 def canon(u):return up.urlunsplit(up.urlsplit(u)._replace(fragment=''))
 def date(s):
- s=clean(s).replace('–','-')
- for f in ('%Y-%m-%d','%d-%m-%Y','%d/%m/%Y','%d.%m.%Y','%d %b %Y','%d %B %Y','%d %b %y','%d-%b-%Y','%d-%b-%y','%b/%d/%Y'):
+ s=clean(s).replace('–','-');s=re.sub(r'(?<=\d)(?:st|nd|rd|th|[ˢⁿʳᵗ][ᵗᵈʰ]?)\b','',s,flags=re.I);s=s.replace(',',' ');s=clean(s)
+ for f in ('%Y-%m-%d','%d-%m-%Y','%d/%m/%Y','%d.%m.%Y','%d %b %Y','%d %B %Y','%d %b %y','%d-%b-%Y','%d-%b-%y','%b/%d/%Y','%B %d %Y','%b %d %Y','%d.%m.%y'):
   try:
    d=dt.datetime.strptime(s,f).date()
    if 2000<=d.year<=2100:return d.isoformat()
@@ -39,16 +39,16 @@ def title_clean(t):
  return t.strip(' -–:')[:350]
 def category(t):
  t=t.lower()
- if re.search('answer key|response sheet|model answer',t):return 'answer_key'
- if re.search('admit card|call letter|hall ticket|admission certificate|city intimation|exam city',t):return 'admit_card'
- if re.search('result|merit (?:list|index)|score ?card|scores? of|cut[ -]?off|shortlist|selection list|provisional allotment|selected candidates?|panel of',t):return 'results'
- if re.search('corrigendum|addendum|amendment|updated vacanc|revised vacanc|document verification|interview|schedule|appointment letter|cancellation|form correction|compassionate ground|status of',t):return 'updates'
+ if re.search('उत्तर कुंजी|उत्तरकुंजी|answer key|response sheet|model answer',t):return 'answer_key'
+ if re.search('प्रवेश पत्र|admit card|call letter|hall ticket|admission certificate|city intimation|exam city',t):return 'admit_card'
+ if re.search('चयन परिणाम|परीक्षा परिणाम|अन्तिम चयन|result|merit (?:list|index)|score ?card|scores? of|cut[ -]?off|shortlist|selection list|provisional allotment|selected candidates?|panel of',t):return 'results'
+ if re.search('संशोधन|निरस्तीकरण|अस्वीकृत|corrigendum|addendum|amendment|updated vacanc|revised vacanc|document verification|interview|schedule|appointment letter|cancellation|form correction|compassionate ground|status of',t):return 'updates'
  if re.search('syllabus|exam pattern',t):return 'syllabus'
  if re.search('admission|counselling',t):return 'admission'
- if re.search('recruitment|vacanc|advertisement|\badvt\b|invites? application|applications? for|online form|apprentice|registration',t):return 'latest_jobs'
+ if re.search('सीधी भर्ती|भर्ती.*विज्ञप्ति|recruitment|vacanc|advertisement|\badvt\b|invites? application|applications? for|online form|apprentice|registration',t):return 'latest_jobs'
  return 'updates'
 def meaningful(t):
- return len(t)>=17 and not re.search(r'privacy policy|contact us|open_in_new|fraudulent websites|trade mark|social responsibility|renewal of .*license|copyright|tender|procurement|website disclaimer',t,re.I) and bool(re.search(r'recruit|result|admit|answer key|response sheet|exam|selection|vacanc|apprentice|candidate|notification|notice|interview|verification|score|cut.off|syllabus|admission|advertisement|\badvt\b|call letter|corrigendum|merit|registration|allotment|application',t,re.I))
+ return len(t)>=17 and not re.search(r'privacy policy|contact us|open_in_new|fraudulent websites|trade mark|social responsibility|renewal of .*license|copyright|tender|procurement|website disclaimer',t,re.I) and bool(re.search(r'भर्ती|विज्ञप्ति|परिणाम|प्रवेश पत्र|उत्तर कुंजी|recruit|result|admit|answer key|response sheet|exam|selection|vacanc|apprentice|candidate|notification|notice|interview|verification|score|cut.off|syllabus|admission|advertisement|\badvt\b|call letter|corrigendum|merit|registration|allotment|application',t,re.I))
 def doclink(u):
  p=up.urlsplit(u); path=up.unquote(p.path).lower()
  return safe(u) and ('.pdf' in path or (p.hostname in ('ssc.gov.in','www.ssc.gov.in') and path=='/api/attachment/downloaded' and '.pdf' in p.query.lower()) or (p.hostname in ('canarabank.bank.in','www.canarabank.bank.in') and path.startswith('/documents/d/guest/')) or bool(re.search(r'/(?:notice|notification|recruitment|result|advertisement|admit|call-letter|careers?)[-_][^/]{5,}|recruitment\d+\.html|/documents/\d+/',path)))
@@ -92,10 +92,9 @@ def lifecycle(r,now):
  if now>b:return 'closed'
  return 'open'
 def recent(r,now):
- d=r.get('publishedDate')
+ d=r.get('publishedDate') or (r.get('startDate') if r['category']=='latest_jobs' else '')
  if lifecycle(r,now) in ('open','upcoming'):return True
- if lifecycle(r,now)=='closed':return False
- return bool(d and (dt.date.fromisoformat(now)-dt.date.fromisoformat(d)).days in range(31) and r['evidence']!='lead')
+ return bool(d and (dt.date.fromisoformat(now)-dt.date.fromisoformat(d)).days in range(91 if r['category']=='latest_jobs' else 31) and r['evidence']!='lead')
 def publish(rows,meta,now=None):
  now=now or today();rows=merge(rows)
  from repair_rc13 import repair
@@ -103,6 +102,6 @@ def publish(rows,meta,now=None):
  live=[r for r in rows if recent(r,now)]
  archive=[r for r in rows if not recent(r,now)]
  write(SITE/'posts.json',live);write(SITE/'archive.json',archive)
- meta=dict(meta,release='RC11',contentRelease='RC17',asOf=now,totalPosts=len(rows),recentCount=len(live),archiveCount=len(archive),openCount=sum(lifecycle(r,now)=='open' for r in rows))
+ meta=dict(meta,release='RC11',contentRelease='RC18',asOf=now,totalPosts=len(rows),recentCount=len(live),archiveCount=len(archive),openCount=sum(lifecycle(r,now)=='open' for r in rows))
  write(SITE/'sync_meta.json',meta)
  return meta
