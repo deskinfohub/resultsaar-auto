@@ -6,11 +6,11 @@
   "showExamSaarPromo": true,
   "allowUserDismiss": true,
   "examSaar": {
-    "brandName": "ExamSaar",
-    "badge": "PARTNER PREP APP",
-    "headline": "Preparing for SSC, UPSC EPFO, Railway or State Exams?",
-    "subtext": "Practice bilingual PYQs, chapter-wise tests, Static GK & Current Affairs on ExamSaar \u2014 built for serious aspirants.",
-    "ctaText": "Explore ExamSaar",
-    "ctaUrl": "https://resultsaar.in/#examsaar"
+    "brandName": "MeritSure",
+    "badge": "PARTNER PREP PLATFORM",
+    "headline": "Preparing for SSC, UPSC, EPFO, Railway or State Exams?",
+    "subtext": "Explore the MeritSure study roadmap and official Android app release updates.",
+    "ctaText": "Explore MeritSure",
+    "ctaUrl": "https://meritsure.resultsaar.in/"
   }
 }
