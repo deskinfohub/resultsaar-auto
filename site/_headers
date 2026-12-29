@@ -1,9 +1,15 @@
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/app.js
+  Cache-Control: no-cache, must-revalidate
 /posts.json
-  Cache-Control: public, max-age=60, must-revalidate
-/config.json
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: no-cache, must-revalidate
+/archive.json
+  Cache-Control: no-cache, must-revalidate
 /sync_meta.json
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: no-cache, must-revalidate
+/config.json
+  Cache-Control: no-cache, must-revalidate
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff

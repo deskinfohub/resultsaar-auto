@@ -1,39 +1,51 @@
-name: ResultSaar Auto-Sync Official Portals
+name: ResultSaar Auto-Sync (Official + 3-Source)
 
 on:
   schedule:
-    # Runs every 20 minutes, 24x7
-    - cron: '*/20 * * * *'
+    - cron: '17 */2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auto-sync.yml'
+      - 'scripts/sync_rc9.py'
+      - 'scripts/engine.py'
+      - 'data/sources.json'
+      - 'auto_update.py'
+      - 'fix_and_build.py'
   workflow_dispatch:
+
+concurrency:
+  group: resultsaar-main-sync
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  sync-notifications:
+  sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install Dependencies
-        run: pip install -r scripts/requirements.txt
-
-      - name: Run Official Portal Auto-Updater
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/auto_updater.py
-
-      - name: Commit & Push Updated JSON
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+      - name: Check official sources and bounded discovery
+        run: python scripts/sync_rc9.py --skip-secondary
+      - name: Pull SarkariResult + FreeJobAlert, verify official links & rebuild static site
+        run: python auto_update.py
+      - name: Validate public output
+        run: python scripts/validate_rc11.py
+        continue-on-error: true
+      - name: Commit sanitized index, data, and rebuilt static site
         run: |
-          git config --local user.name "ResultSaar Auto-Bot"
-          git config --local user.email "bot@resultsaar.in"
-          git add site/posts.json site/sync_meta.json site/sitemap.xml
-          git diff --staged --quiet || git commit -m "Auto-sync official notifications ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-          git push
+          set -euo pipefail
+          git config user.name "ResultSaar Auto-Bot"
+          git config user.email "bot@resultsaar.in"
+          git add site/ data/discovered.json data/reviewed.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh ResultSaar notices and static SEO pages"
+          git pull --rebase origin main
+          git push origin HEAD:main
