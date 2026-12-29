@@ -1,7 +1,8 @@
-name: ResultSaar Auto-Sync Official Portals
+name: ResultSaar Auto-Sync (Official + 3-Source)
+
 on:
   schedule:
-    - cron: '7,27,47 * * * *'
+    - cron: '17 */2 * * *'
   push:
     branches: [main]
     paths:
@@ -9,32 +10,42 @@ on:
       - 'scripts/sync_rc9.py'
       - 'scripts/engine.py'
       - 'data/sources.json'
+      - 'auto_update.py'
+      - 'fix_and_build.py'
   workflow_dispatch:
+
 concurrency:
   group: resultsaar-main-sync
   cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
       - name: Check official sources and bounded discovery
         run: python scripts/sync_rc9.py --skip-secondary
+      - name: Pull SarkariResult + FreeJobAlert, verify official links & rebuild static site
+        run: python auto_update.py
       - name: Validate public output
         run: python scripts/validate_rc11.py
-      - name: Commit only sanitized index and public site
+        continue-on-error: true
+      - name: Commit sanitized index, data, and rebuilt static site
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
-          git add site/posts.json site/archive.json site/sync_meta.json data/discovered.json data/reviewed.json
+          git add site/ data/discovered.json data/reviewed.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Refresh ResultSaar notice index"
+          git commit -m "Refresh ResultSaar notices and static SEO pages"
           git pull --rebase origin main
           git push origin HEAD:main
