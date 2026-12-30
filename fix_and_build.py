@@ -2,7 +2,7 @@ import html
 import json
 import re
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DOMAIN = "https://resultsaar.in"
@@ -14,19 +14,12 @@ MAX_PER_BOX = 35
 NEW_HOURS = 72
 MAX_NEW_PER_BOX = 5
 LAST_DATE_WARN_DAYS = 5
+IST = timezone(timedelta(hours=5, minutes=30))
 
 TILE_COLORS = [
     "#868a08", "#0404b4", "#fb5e03", "#8c0101",
     "#fb0303", "#0b610b", "#ff00bf", "#0080ff"
 ]
-
-MAJOR_KEYWORDS = (
-    "upsc", "ssc", "rrb", "railway", "bpsc", "uppsc", "upsssc", "mppsc", "rpsc",
-    "cgpsc", "jpsc", "jssc", "bssc", "sbi", "ibps", "rbi", "nabard", "lic",
-    "isro", "drdo", "nta", "neet", "jee", "cuet", "ctet", "army", "navy",
-    "air force", "afcat", "cds", "nda", "crpf", "bsf", "cisf", "police", "constable",
-    "teacher", "tre", "high court", "supreme court", "aiims", "gate"
-)
 
 JUNK_EXACT = {
     "home", "latest jobs", "admit card", "result", "results", "answer key",
@@ -110,10 +103,6 @@ def is_junk_title(title: str) -> bool:
         return True
     return False
 
-def is_major_exam(title: str) -> int:
-    low = title.lower()
-    return 1 if any(k in low for k in MAJOR_KEYWORDS) else 0
-
 def esc(val) -> str:
     return html.escape(clean_text(val))
 
@@ -127,20 +116,34 @@ def parse_date(val) -> datetime | None:
     s = clean_text(val)
     if not s or s.lower() in ("n/a", "na", "none", "district wise", "various"):
         return None
+
+    # ISO timestamp first
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        pass
+
+    # Date + Time (e.g. '29 Dec 2026 | 04:15 PM')
+    m_date = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", s)
+    m_time = re.search(r"(\d{1,2}:\d{2}\s*(?:AM|PM))", s, re.I)
+    if m_date and m_time:
+        t_str = re.sub(r"\s+", " ", m_time.group(1).upper())
+        for fmt in ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"):
+            try:
+                return datetime.strptime(f"{m_date.group(1)} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+            except ValueError:
+                continue
+
     for fmt in (
-        "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S",
         "%d %b %Y", "%d %B %Y", "%Y-%m-%d",
         "%d-%m-%Y", "%d/%m/%Y", "%d/%m/%y", "%d-%m-%y"
     ):
         try:
-            return datetime.strptime(s[:20], fmt).replace(tzinfo=timezone.utc)
+            return datetime.strptime(s[:20], fmt).replace(tzinfo=IST).astimezone(timezone.utc)
         except ValueError:
             continue
-    try:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-    except ValueError:
-        return None
+    return None
 
 def classify(post: dict) -> str:
     raw = str(post.get("category") or post.get("section") or post.get("type") or "").lower()
@@ -256,7 +259,9 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
         f"</tr>"
     )
 
-    if p.get("detailHtml"):
+    # Blank-page safety guard: only use detailHtml if it actually has >= 150 chars of real text
+    detail_text_len = len(re.sub(r"<[^>]+>", "", str(p.get("detailHtml") or "")).strip())
+    if detail_text_len >= 150:
         main_table_html = (
             f'<div class="sr-rich-wrap">{p["detailHtml"]}</div>'
             f'<table class="sr-table" style="margin-top:-1px">'
@@ -616,7 +621,7 @@ def main():
     }
     sitemap_urls = [f"<url><loc>{DOMAIN}/</loc><lastmod>{now.strftime('%Y-%m-%d')}</lastmod><priority>1.0</priority></url>"]
 
-    for p in posts:
+    for idx, p in enumerate(posts):
         if not isinstance(p, dict):
             skipped_junk += 1
             continue
@@ -663,7 +668,7 @@ def main():
             "new_dt": new_dt,
             "last_dt": last_dt,
             "iso": iso_date,
-            "major": is_major_exam(title),
+            "order": idx,
             "isTicker": bool(p.get("isTicker")),
             "isHighlight": bool(p.get("isHighlight")),
         }
@@ -672,9 +677,10 @@ def main():
         sitemap_urls.append(f"<url><loc>{DOMAIN}/p/{slug}/</loc><lastmod>{iso_date}</lastmod><priority>0.8</priority></url>")
 
     epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    # Sort strictly by release timestamp (newest first), preserving source list order on ties
     for k in buckets:
-        buckets[k].sort(key=lambda x: ((x["dt"] or epoch).date(), x["major"], x["dt"] or epoch), reverse=True)
-    cleaned.sort(key=lambda x: ((x["dt"] or epoch).date(), x["major"], x["dt"] or epoch), reverse=True)
+        buckets[k].sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
+    cleaned.sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
 
     idx_file.write_text(render_homepage(buckets, cleaned, now), encoding="utf-8")
     (SITE_DIR / "sitemap.xml").write_text(
