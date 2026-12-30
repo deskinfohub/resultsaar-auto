@@ -10,7 +10,7 @@ MERITSURE_URL = "https://meritsure.resultsaar.in"
 SITE_DIR = Path("site")
 POSTS_FILE = SITE_DIR / "posts.json"
 OUT_POSTS_DIR = SITE_DIR / "p"
-MAX_PER_BOX = 35
+MAX_PER_BOX = 100
 NEW_HOURS = 72
 MAX_NEW_PER_BOX = 5
 LAST_DATE_WARN_DAYS = 5
@@ -47,10 +47,10 @@ MERITSURE_BANNER_HTML = f"""
     </section>"""
 
 HEADER_LOGO_CSS = """
-    .hdr{background:#ab183d;color:#fff;text-align:center;padding:14px 10px}
-    .hdr-logo-link{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:6px 16px;border-radius:8px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-    .hdr-logo-img{height:48px;width:auto;display:block;object-fit:contain}
-    .hdr-sub{margin:6px 0 0;font-size:13.5px;font-weight:700;letter-spacing:1px;color:#fff}
+    .hdr{background:#ab183d;color:#fff;text-align:center;padding:12px 10px}
+    .hdr-logo-link{display:inline-flex;align-items:center;justify-content:center;background:transparent;padding:0;border-radius:0;text-decoration:none;box-shadow:none}
+    .hdr-logo-img{height:54px;max-width:100%;width:auto;display:block;object-fit:contain}
+    .hdr-sub{margin:5px 0 0;font-size:13px;font-weight:700;letter-spacing:1px;color:#fff}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 """
 
@@ -74,7 +74,7 @@ MERITSURE_CSS = """
     .disclaimer-box h3{margin:0 0 6px;color:#ab183d;font-size:15px}
     .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:10px 0 6px;font-weight:700}
     .footer-links a{color:#0000ee;text-decoration:none}
-    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:15px 14px}.ms-tags{justify-content:center}.ms-hero h2{font-size:16px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}.hdr-logo-img{height:38px}}
+    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:14px 12px}.ms-tags{justify-content:center}.ms-hero h2{font-size:16px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}.hdr-logo-img{height:38px}}
 """
 
 def clean_text(val) -> str:
@@ -116,54 +116,36 @@ def parse_date(val) -> datetime | None:
     s = clean_text(val)
     if not s or s.lower() in ("n/a", "na", "none", "district wise", "various"):
         return None
-
-    # 1. ISO timestamp
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
         return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except ValueError:
         pass
-
     m_time = re.search(r"(\d{1,2}:\d{2}\s*(?:AM|PM))", s, re.I)
     t_str = re.sub(r"\s+", " ", m_time.group(1).upper()) if m_time else ""
-
-    # 2. Day Month Year (e.g. '30 Dec 2026 | 04:15 PM')
-    m1 = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", s)
-    if m1:
-        if t_str:
-            for fmt in ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"):
+    for pat, fmts_t, fmts_d in (
+        (r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"), ("%d %B %Y", "%d %b %Y")),
+        (r"([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})", ("%B %d, %Y %I:%M %p", "%b %d, %Y %I:%M %p"), ("%B %d, %Y", "%b %d, %Y")),
+    ):
+        m = re.search(pat, s)
+        if m:
+            d_str = re.sub(r",\s*", ", ", m.group(1))
+            if t_str:
+                for fmt in fmts_t:
+                    try:
+                        return datetime.strptime(f"{d_str} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+                    except ValueError:
+                        pass
+            for fmt in fmts_d:
                 try:
-                    return datetime.strptime(f"{m1.group(1)} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+                    return datetime.strptime(d_str, fmt).replace(tzinfo=IST).astimezone(timezone.utc)
                 except ValueError:
-                    continue
-        for fmt in ("%d %B %Y", "%d %b %Y"):
-            try:
-                return datetime.strptime(m1.group(1), fmt).replace(tzinfo=IST).astimezone(timezone.utc)
-            except ValueError:
-                continue
-
-    # 3. Month Day, Year (FreeJobAlert: 'December 30, 2026 05:40 AM')
-    m2 = re.search(r"([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})", s)
-    if m2:
-        d_str = re.sub(r",\s*", ", ", m2.group(1))
-        if t_str:
-            for fmt in ("%B %d, %Y %I:%M %p", "%b %d, %Y %I:%M %p"):
-                try:
-                    return datetime.strptime(f"{d_str} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
-                except ValueError:
-                    continue
-        for fmt in ("%B %d, %Y", "%b %d, %Y"):
-            try:
-                return datetime.strptime(d_str, fmt).replace(tzinfo=IST).astimezone(timezone.utc)
-            except ValueError:
-                continue
-
-    # 4. Numeric dates
+                    pass
     for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d/%m/%y", "%d-%m-%y"):
         try:
             return datetime.strptime(s[:20], fmt).replace(tzinfo=IST).astimezone(timezone.utc)
         except ValueError:
-            continue
+            pass
     return None
 
 def classify(post: dict) -> str:
@@ -273,6 +255,10 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
             if href:
                 link_rows += f"<tr><td class='lnk-lbl'>{esc(lbl)}</td><td class='lnk-val'><a href='{html.escape(str(href).strip())}' target='_blank' rel='noopener noreferrer'>Click Here</a></td></tr>"
 
+    if not link_rows and p.get("_source_url"):
+        src_href = html.escape(str(p.get("_source_url")).strip())
+        link_rows += f"<tr><td class='lnk-lbl'>Official Notice / Details</td><td class='lnk-val'><a href='{src_href}' target='_blank' rel='noopener noreferrer'>Click Here</a></td></tr>"
+
     link_rows += (
         f"<tr style='background:#fff7ed'>"
         f"<td class='lnk-lbl' style='color:#008080'>Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>"
@@ -290,17 +276,7 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
         and "about the author" not in detail_low
     )
 
-    if is_clean_detail:
-        main_table_html = (
-            f'<div class="sr-rich-wrap">{raw_detail}</div>'
-            f'<table class="sr-table" style="margin-top:-1px">'
-            f'<tr style="background:#fff7ed">'
-            f'<td class="lnk-lbl" style="color:#008080">Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>'
-            f'<td class="lnk-val"><a href="{MERITSURE_URL}" target="_blank" rel="noopener noreferrer" style="color:#ea580c">Open MeritSure App</a></td>'
-            f'</tr></table>'
-        )
-    else:
-        main_table_html = f"""
+    fallback_table = f"""
     <table class="sr-table">
       <tr>
         <td colspan="2" class="sr-banner">
@@ -342,6 +318,17 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
       {link_rows}
     </table>"""
 
+    main_table_html = (
+        f'<div class="sr-rich-wrap">{raw_detail}</div>'
+        f'<table class="sr-table" style="margin-top:-1px">'
+        f'<tr style="background:#fff7ed">'
+        f'<td class="lnk-lbl" style="color:#008080">Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>'
+        f'<td class="lnk-val"><a href="{MERITSURE_URL}" target="_blank" rel="noopener noreferrer" style="color:#ea580c">Open MeritSure App</a></td>'
+        f'</tr></table>'
+        if is_clean_detail
+        else fallback_table
+    )
+
     ld_json = json.dumps({
         "@context": "https://schema.org",
         "@type": "JobPosting",
@@ -376,7 +363,7 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     .wrap{{max-width:1000px;margin:0 auto;padding:0 6px}}
     {HEADER_LOGO_CSS}
     nav{{background:#000;display:flex;flex-wrap:wrap;justify-content:center}}
-    nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 14px;border-right:1px solid #333}}
+    nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 12px;border-right:1px solid #333}}
     nav a:hover{{background:#ab183d}}
     {MERITSURE_CSS}
     .post-meta{{margin:14px 0;border-collapse:collapse;width:100%}}
@@ -398,7 +385,6 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     .sr-banner h1{{margin:0;font-size:21px;color:#ff00ff;font-weight:700}}
     .sr-banner p{{margin:5px 0 0;font-weight:700;color:#008000;font-size:17px}}
     .sec-green{{font-family:Georgia,"Times New Roman",serif;color:#008000;font-size:19px;font-weight:700;text-align:center;margin:0 0 8px}}
-    .sec-pink{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-size:19px;font-weight:700;text-align:center;margin:0}}
     .sr-table ul{{margin:0;padding-left:20px}}
     .sr-table li{{margin-bottom:6px}}
     .vac-table{{width:100%;border-collapse:collapse}}
@@ -408,7 +394,7 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     .lnk-val a{{color:#0000a0;text-decoration:none}}
     .lnk-val a:hover{{text-decoration:underline}}
     footer{{text-align:center;padding:12px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:650px){{.split-row td{{display:block;width:100%}}.lbl-red{{width:120px}}.lnk-lbl,.lnk-val{{font-size:15px}}}}
+    @media(max-width:650px){{nav a{{font-size:12px;padding:8px 8px}}.split-row td{{display:block;width:100%}}.lbl-red{{width:110px}}.lnk-lbl,.lnk-val{{font-size:14px}}}}
   </style>
 </head>
 <body>
@@ -463,10 +449,10 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
         used = {i["slug"] for i in highlights}
         highlights.extend([i for i in all_items if i["slug"] not in used][: 8 - len(highlights)])
 
-    tiles_html = ""
-    for idx, it in enumerate(highlights):
-        bg = TILE_COLORS[idx % len(TILE_COLORS)]
-        tiles_html += f'<a class="tile" style="background:{bg}" href="/p/{it["slug"]}/">{esc(it["title"])}</a>'
+    tiles_html = "".join(
+        f'<a class="tile" style="background:{TILE_COLORS[idx % len(TILE_COLORS)]}" href="/p/{it["slug"]}/">{esc(it["title"])}</a>'
+        for idx, it in enumerate(highlights)
+    )
 
     tickers = [i for i in all_items if i["isTicker"]][:5] or all_items[:5]
     ticker_links = " &nbsp;||&nbsp; ".join(
@@ -481,18 +467,8 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
     brand_schema = json.dumps({
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "WebSite",
-                "name": "ResultSaar",
-                "alternateName": "ResultSaar.in",
-                "url": f"{DOMAIN}/"
-            },
-            {
-                "@type": "Organization",
-                "name": "ResultSaar by MeritSure",
-                "url": f"{DOMAIN}/",
-                "logo": f"{DOMAIN}/logo.png"
-            }
+            {"@type": "WebSite", "name": "ResultSaar", "alternateName": "ResultSaar.in", "url": f"{DOMAIN}/"},
+            {"@type": "Organization", "name": "ResultSaar by MeritSure", "url": f"{DOMAIN}/", "logo": f"{DOMAIN}/logo.png"}
         ]
     }, ensure_ascii=False)
 
@@ -543,7 +519,7 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
     .box a:visited{{color:#551a8b}}
     .new-badge{{background:#ff0000;color:#fff;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:2px;text-decoration:none;display:inline-block;margin-left:5px;vertical-align:middle}}
     footer{{text-align:center;padding:14px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:820px){{.tiles{{grid-template-columns:repeat(2,1fr)}}.grid-3{{grid-template-columns:1fr}}}}
+    @media(max-width:820px){{nav a{{font-size:12px;padding:9px 9px}}.tiles{{grid-template-columns:repeat(2,1fr)}}.grid-3{{grid-template-columns:1fr}}}}
   </style>
 </head>
 <body>
@@ -643,9 +619,7 @@ def main():
         shutil.rmtree(OUT_POSTS_DIR)
     OUT_POSTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    seen_slugs = set()
-    seen_titles = set()
-    cleaned = []
+    seen_slugs, seen_titles, cleaned = set(), set(), []
     skipped_junk = 0
     buckets = {
         "latest_job": [], "admit_card": [], "result": [],
@@ -670,8 +644,7 @@ def main():
         seen_titles.add(norm_title)
 
         base_slug = slugify(p.get("id") or p.get("slug") or title)
-        slug = base_slug
-        i = 2
+        slug, i = base_slug, 2
         while slug in seen_slugs:
             slug = f"{base_slug}-{i}"
             i += 1
@@ -681,14 +654,14 @@ def main():
         raw_date = p.get("publishedAt") or p.get("updatedDate") or p.get("notificationDate") or p.get("date")
         sort_dt = parse_date(raw_date)
 
-        # Cap old 2019–2024 posts that lacked a real date so they never jump above 2026/2027 releases
         yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", title)]
         if sort_dt and yrs and max(yrs) <= now.year - 2 and sort_dt.year >= now.year:
             sort_dt = datetime(max(yrs), 12, 31, tzinfo=timezone.utc)
             new_dt = sort_dt
 
-        iso_date = (sort_dt or now).strftime("%Y-%m-%d")
-        display_date = clean_text(p.get("updatedDate") or p.get("notificationDate") or iso_date)
+        effective_dt = sort_dt or datetime(1970, 1, 1, tzinfo=timezone.utc)
+        iso_date = effective_dt.strftime("%Y-%m-%d")
+        display_date = clean_text(p.get("updatedDate") or p.get("notificationDate") or (iso_date if sort_dt else "Date TBA"))
         last_dt = parse_date(p.get("lastDate") or extracted_ld)
         cat = classify(p)
 
@@ -699,42 +672,28 @@ def main():
             encoding="utf-8"
         )
 
+        list_order = p.get("_list_order") if isinstance(p.get("_list_order"), int) else idx
         item = {
-            "title": title,
-            "slug": slug,
-            "cat": cat,
-            "dt": sort_dt,
-            "new_dt": new_dt,
-            "last_dt": last_dt,
-            "iso": iso_date,
-            "order": idx,
-            "isTicker": bool(p.get("isTicker")),
-            "isHighlight": bool(p.get("isHighlight")),
+            "title": title, "slug": slug, "cat": cat, "dt": effective_dt,
+            "new_dt": new_dt, "last_dt": last_dt, "iso": iso_date, "order": list_order,
+            "isTicker": bool(p.get("isTicker")), "isHighlight": bool(p.get("isHighlight")),
         }
         cleaned.append(item)
         buckets[cat].append(item)
         sitemap_urls.append(f"<url><loc>{DOMAIN}/p/{slug}/</loc><lastmod>{iso_date}</lastmod><priority>0.8</priority></url>")
 
-    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    # Strict latest-first chronological order, preserving source list order on identical timestamps
     for k in buckets:
-        buckets[k].sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
-    cleaned.sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
+        buckets[k].sort(key=lambda x: (x["dt"], -x["order"]), reverse=True)
+    cleaned.sort(key=lambda x: (x["dt"], -x["order"]), reverse=True)
 
     idx_file.write_text(render_homepage(buckets, cleaned, now), encoding="utf-8")
     (SITE_DIR / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(sitemap_urls)
-        + "\n</urlset>\n",
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(sitemap_urls) + "\n</urlset>\n",
         encoding="utf-8"
     )
-    (SITE_DIR / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n",
-        encoding="utf-8"
-    )
-
-    print(f"Done! Built {len(cleaned)} clean pages (removed {skipped_junk} junk/duplicates), sitemap.xml, robots.txt, and index.html.")
+    (SITE_DIR / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+    print(f"Done! Built {len(cleaned)} clean pages (removed {skipped_junk} junk/duplicates).")
 
 if __name__ == "__main__":
     main()
