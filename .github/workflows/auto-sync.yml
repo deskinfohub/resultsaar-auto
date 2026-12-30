@@ -26,25 +26,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Install dependencies
         run: pip install requests beautifulsoup4
+
       - name: Check official sources and bounded discovery
         run: python scripts/sync_rc9.py --skip-secondary
+        continue-on-error: true
+
       - name: Pull SarkariResult + FreeJobAlert, verify official links & rebuild static site
         run: python auto_update.py
+
       - name: Validate public output
         run: python scripts/validate_rc11.py
         continue-on-error: true
+
       - name: Commit sanitized index, data, and rebuilt static site
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
-          git add site/ data/discovered.json data/reviewed.json
+          git add site/
+          if [ -f data/discovered.json ]; then git add data/discovered.json; fi
+          if [ -f data/reviewed.json ]; then git add data/reviewed.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Refresh ResultSaar notices and static SEO pages"
           git pull --rebase origin main
