@@ -53,6 +53,14 @@ MERITSURE_BANNER_HTML = f"""
       </div>
     </section>"""
 
+HEADER_LOGO_CSS = """
+    .hdr{background:#ab183d;color:#fff;text-align:center;padding:14px 10px}
+    .hdr-logo-link{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:6px 16px;border-radius:8px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+    .hdr-logo-img{height:48px;width:auto;display:block;object-fit:contain}
+    .hdr-sub{margin:6px 0 0;font-size:13.5px;font-weight:700;letter-spacing:1px;color:#fff}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+"""
+
 MERITSURE_CSS = """
     nav a.ms-nav{background:#ea580c;color:#fff}
     nav a.ms-nav:hover{background:#c2410c}
@@ -73,7 +81,7 @@ MERITSURE_CSS = """
     .disclaimer-box h3{margin:0 0 6px;color:#ab183d;font-size:15px}
     .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:10px 0 6px;font-weight:700}
     .footer-links a{color:#0000ee;text-decoration:none}
-    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:15px 14px}.ms-tags{justify-content:center}.ms-hero h2{font-size:16px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}}
+    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:15px 14px}.ms-tags{justify-content:center}.ms-hero h2{font-size:16px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}.hdr-logo-img{height:38px}}
 """
 
 def clean_text(val) -> str:
@@ -241,7 +249,6 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
             if href:
                 link_rows += f"<tr><td class='lnk-lbl'>{esc(lbl)}</td><td class='lnk-val'><a href='{html.escape(str(href).strip())}' target='_blank' rel='noopener noreferrer'>Click Here</a></td></tr>"
 
-    # MeritSure row in SarkariResult style
     link_rows += (
         f"<tr style='background:#fff7ed'>"
         f"<td class='lnk-lbl' style='color:#008080'>Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>"
@@ -249,85 +256,17 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
         f"</tr>"
     )
 
-    ld_json = json.dumps({
-        "@context": "https://schema.org",
-        "@type": "JobPosting",
-        "title": title,
-        "description": clean_text(p.get("shortInfo") or title),
-        "datePosted": iso_date,
-        "hiringOrganization": {"@type": "Organization", "name": clean_text(p.get("board") or "Government Recruitment")},
-        "jobLocationType": "INDIA"
-    }, ensure_ascii=False)
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{e_title} – ResultSaar.in</title>
-  <meta name="description" content="{short_info[:155]}">
-  <link rel="canonical" href="{canonical}">
-  <meta name="robots" content="index, follow">
-  <script type="application/ld+json">{ld_json}</script>
-  <style>
-    *{{box-sizing:border-box}}
-    body{{font-family:Arial,Helvetica,sans-serif;margin:0;background:#fff;color:#000;font-size:14.5px;line-height:1.55}}
-    .wrap{{max-width:1000px;margin:0 auto;padding:0 6px}}
-    .hdr{{background:#ab183d;color:#fff;text-align:center;padding:18px 10px}}
-    .hdr a{{color:#fff;text-decoration:none;font-size:34px;font-weight:700;letter-spacing:1px;display:block}}
-    .hdr span{{font-size:13.5px;font-weight:700;letter-spacing:1px}}
-    nav{{background:#000;display:flex;flex-wrap:wrap;justify-content:center}}
-    nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 14px;border-right:1px solid #333}}
-    nav a:hover{{background:#ab183d}}
-    {MERITSURE_CSS}
-    .post-meta{{margin:14px 0;border-collapse:collapse;width:100%}}
-    .post-meta td{{padding:6px 8px;vertical-align:top}}
-    .lbl-red{{color:#ff0000;font-weight:700;width:170px}}
-    .title-main{{color:#0000ff;font-size:19px;font-weight:700}}
-    .sr-table{{width:100%;border-collapse:collapse;margin:14px 0 22px;border:1px solid #888}}
-    .sr-table td,.sr-table th{{border:1px solid #888;padding:11px 12px;vertical-align:top}}
-    .sr-banner{{text-align:center;background:#fff;font-family:Georgia,"Times New Roman",serif}}
-    .sr-banner h1{{margin:0;font-size:21px;color:#ff00ff;font-weight:700}}
-    .sr-banner p{{margin:5px 0 0;font-weight:700;color:#008000;font-size:17px}}
-    .sec-green{{font-family:Georgia,"Times New Roman",serif;color:#008000;font-size:19px;font-weight:700;text-align:center;margin:0 0 8px}}
-    .sec-pink{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-size:19px;font-weight:700;text-align:center;margin:0}}
-    .sr-table ul{{margin:0;padding-left:20px}}
-    .sr-table li{{margin-bottom:6px}}
-    .vac-table{{width:100%;border-collapse:collapse}}
-    .vac-table th{{background:#f3f4f6;color:#000;font-weight:700;text-align:center;font-size:14px}}
-    .lnk-lbl{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-weight:700;text-align:center;width:50%;font-size:18px}}
-    .lnk-val{{font-family:Georgia,"Times New Roman",serif;text-align:center;font-weight:700;font-size:18px}}
-    .lnk-val a{{color:#0000a0;text-decoration:none}}
-    .lnk-val a:hover{{text-decoration:underline}}
-    footer{{text-align:center;padding:12px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:650px){{.hdr a{{font-size:26px}}.split-row td{{display:block;width:100%}}.lbl-red{{width:120px}}.lnk-lbl,.lnk-val{{font-size:15px}}}}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header class="hdr">
-      <a href="/">RESULTSAAR</a>
-      <span>WWW.RESULTSAAR.IN</span>
-    </header>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/#latest-jobs">Latest Jobs</a>
-      <a href="/#results">Results</a>
-      <a href="/#admit-card">Admit Card</a>
-      <a href="/#answer-key">Answer Key</a>
-      <a href="/#syllabus">Syllabus</a>
-      <a href="/#admission">Admission</a>
-      <a class="ms-nav" href="{MERITSURE_URL}" target="_blank" rel="noopener noreferrer">MeritSure App</a>
-    </nav>
-
-    {MERITSURE_BANNER_HTML}
-
-    <table class="post-meta">
-      <tr><td class="lbl-red">Name of Post:</td><td class="title-main">{e_title}</td></tr>
-      <tr><td class="lbl-red">Post Date / Update:</td><td>{esc(display_date)}</td></tr>
-      <tr><td class="lbl-red">Short Information:</td><td>{short_info}</td></tr>
-    </table>
-
+    if p.get("detailHtml"):
+        main_table_html = (
+            f'<div class="sr-rich-wrap">{p["detailHtml"]}</div>'
+            f'<table class="sr-table" style="margin-top:-1px">'
+            f'<tr style="background:#fff7ed">'
+            f'<td class="lnk-lbl" style="color:#008080">Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>'
+            f'<td class="lnk-val"><a href="{MERITSURE_URL}" target="_blank" rel="noopener noreferrer" style="color:#ea580c">Open MeritSure App</a></td>'
+            f'</tr></table>'
+        )
+    else:
+        main_table_html = f"""
     <table class="sr-table">
       <tr>
         <td colspan="2" class="sr-banner">
@@ -367,7 +306,102 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
         </td>
       </tr>
       {link_rows}
+    </table>"""
+
+    ld_json = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        "title": title,
+        "description": clean_text(p.get("shortInfo") or title),
+        "datePosted": iso_date,
+        "hiringOrganization": {"@type": "Organization", "name": clean_text(p.get("board") or "Government Recruitment")},
+        "jobLocationType": "INDIA"
+    }, ensure_ascii=False)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{e_title} – ResultSaar.in</title>
+  <meta name="description" content="{short_info[:155]}">
+  <link rel="canonical" href="{canonical}">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <meta property="og:site_name" content="ResultSaar.in">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{e_title} – ResultSaar.in">
+  <meta property="og:description" content="{short_info[:155]}">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{DOMAIN}/logo.png">
+  <meta name="robots" content="index, follow">
+  <script type="application/ld+json">{ld_json}</script>
+  <style>
+    *{{box-sizing:border-box}}
+    body{{font-family:Arial,Helvetica,sans-serif;margin:0;background:#fff;color:#000;font-size:14.5px;line-height:1.55}}
+    .wrap{{max-width:1000px;margin:0 auto;padding:0 6px}}
+    {HEADER_LOGO_CSS}
+    nav{{background:#000;display:flex;flex-wrap:wrap;justify-content:center}}
+    nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 14px;border-right:1px solid #333}}
+    nav a:hover{{background:#ab183d}}
+    {MERITSURE_CSS}
+    .post-meta{{margin:14px 0;border-collapse:collapse;width:100%}}
+    .post-meta td{{padding:6px 8px;vertical-align:top}}
+    .lbl-red{{color:#ff0000;font-weight:700;width:170px}}
+    .title-main{{color:#0000ff;font-size:19px;font-weight:700}}
+    .sr-table{{width:100%;border-collapse:collapse;margin:14px 0 22px;border:1px solid #888}}
+    .sr-table td,.sr-table th{{border:1px solid #888;padding:11px 12px;vertical-align:top}}
+    .sr-rich-wrap{{overflow-x:auto;margin:14px 0 0}}
+    .sr-rich-wrap table{{width:100% !important;border-collapse:collapse;border:1px solid #888;margin:0}}
+    .sr-rich-wrap td,.sr-rich-wrap th{{border:1px solid #888;padding:10px 12px;vertical-align:top}}
+    .sr-rich-wrap h1,.sr-rich-wrap h2,.sr-rich-wrap h3{{margin:4px 0;font-family:Georgia,"Times New Roman",serif}}
+    .sr-rich-wrap ul{{margin:0;padding-left:20px}}
+    .sr-rich-wrap li{{margin-bottom:6px}}
+    .sr-banner{{text-align:center;background:#fff;font-family:Georgia,"Times New Roman",serif}}
+    .sr-banner h1{{margin:0;font-size:21px;color:#ff00ff;font-weight:700}}
+    .sr-banner p{{margin:5px 0 0;font-weight:700;color:#008000;font-size:17px}}
+    .sec-green{{font-family:Georgia,"Times New Roman",serif;color:#008000;font-size:19px;font-weight:700;text-align:center;margin:0 0 8px}}
+    .sec-pink{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-size:19px;font-weight:700;text-align:center;margin:0}}
+    .sr-table ul{{margin:0;padding-left:20px}}
+    .sr-table li{{margin-bottom:6px}}
+    .vac-table{{width:100%;border-collapse:collapse}}
+    .vac-table th{{background:#f3f4f6;color:#000;font-weight:700;text-align:center;font-size:14px}}
+    .lnk-lbl{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-weight:700;text-align:center;width:50%;font-size:18px}}
+    .lnk-val{{font-family:Georgia,"Times New Roman",serif;text-align:center;font-weight:700;font-size:18px}}
+    .lnk-val a{{color:#0000a0;text-decoration:none}}
+    .lnk-val a:hover{{text-decoration:underline}}
+    footer{{text-align:center;padding:12px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
+    @media(max-width:650px){{.split-row td{{display:block;width:100%}}.lbl-red{{width:120px}}.lnk-lbl,.lnk-val{{font-size:15px}}}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <a class="hdr-logo-link" href="/">
+        <img class="hdr-logo-img" src="/logo.png" alt="ResultSaar by MeritSure">
+      </a>
+      <div class="hdr-sub">WWW.RESULTSAAR.IN</div>
+    </header>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/#latest-jobs">Latest Jobs</a>
+      <a href="/#results">Results</a>
+      <a href="/#admit-card">Admit Card</a>
+      <a href="/#answer-key">Answer Key</a>
+      <a href="/#syllabus">Syllabus</a>
+      <a href="/#admission">Admission</a>
+      <a class="ms-nav" href="{MERITSURE_URL}" target="_blank" rel="noopener noreferrer">MeritSure App</a>
+    </nav>
+
+    {MERITSURE_BANNER_HTML}
+
+    <table class="post-meta">
+      <tr><td class="lbl-red">Name of Post:</td><td class="title-main">{e_title}</td></tr>
+      <tr><td class="lbl-red">Post Date / Update:</td><td>{esc(display_date)}</td></tr>
+      <tr><td class="lbl-red">Short Information:</td><td>{short_info}</td></tr>
     </table>
+
+    {main_table_html}
 
     {render_footer(now_year)}
   </div>
@@ -407,6 +441,24 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
         ensure_ascii=False
     )
 
+    brand_schema = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "name": "ResultSaar",
+                "alternateName": "ResultSaar.in",
+                "url": f"{DOMAIN}/"
+            },
+            {
+                "@type": "Organization",
+                "name": "ResultSaar by MeritSure",
+                "url": f"{DOMAIN}/",
+                "logo": f"{DOMAIN}/logo.png"
+            }
+        ]
+    }, ensure_ascii=False)
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -415,14 +467,21 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
   <title>ResultSaar.in : Sarkari Result, Latest Online Form | Result {now.year}</title>
   <meta name="description" content="ResultSaar.in provides Sarkari Result, Latest Govt Jobs, Admit Cards, Answer Keys, Syllabus, Admissions and Online Forms for SSC, UPSC, Railway, Banking & State Exams.">
   <link rel="canonical" href="{DOMAIN}/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <meta property="og:site_name" content="ResultSaar.in">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ResultSaar.in : Sarkari Result, Latest Online Form | Result {now.year}">
+  <meta property="og:description" content="Latest Govt Jobs, Admit Cards, Exam Results, Answer Keys, Syllabus & Admissions by MeritSure.">
+  <meta property="og:url" content="{DOMAIN}/">
+  <meta property="og:image" content="{DOMAIN}/logo.png">
   <meta name="robots" content="index, follow">
+  <script type="application/ld+json">{brand_schema}</script>
   <style>
     *{{box-sizing:border-box}}
     body{{font-family:Arial,Helvetica,sans-serif;margin:0;background:#fff;color:#000;font-size:14.5px}}
     .wrap{{max-width:1040px;margin:0 auto;padding:0 6px}}
-    .hdr{{background:#ab183d;color:#fff;text-align:center;padding:20px 10px}}
-    .hdr h1{{margin:0;font-size:38px;font-weight:700;letter-spacing:1px}}
-    .hdr p{{margin:4px 0 0;font-size:14.5px;font-weight:700;letter-spacing:1px}}
+    {HEADER_LOGO_CSS}
     nav{{background:#000;display:flex;flex-wrap:wrap;justify-content:center}}
     nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:11px 15px;border-right:1px solid #333}}
     nav a:hover{{background:#ab183d}}
@@ -447,14 +506,17 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
     .box a:visited{{color:#551a8b}}
     .new-badge{{background:#ff0000;color:#fff;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:2px;text-decoration:none;display:inline-block;margin-left:5px;vertical-align:middle}}
     footer{{text-align:center;padding:14px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:820px){{.tiles{{grid-template-columns:repeat(2,1fr)}}.grid-3{{grid-template-columns:1fr}}.hdr h1{{font-size:28px}}}}
+    @media(max-width:820px){{.tiles{{grid-template-columns:repeat(2,1fr)}}.grid-3{{grid-template-columns:1fr}}}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hdr">
-      <h1>RESULTSAAR</h1>
-      <p>WWW.RESULTSAAR.IN</p>
+      <h1 class="sr-only">ResultSaar – Sarkari Result, Latest Govt Jobs, Admit Card &amp; Results</h1>
+      <a class="hdr-logo-link" href="/">
+        <img class="hdr-logo-img" src="/logo.png" alt="ResultSaar by MeritSure">
+      </a>
+      <div class="hdr-sub">WWW.RESULTSAAR.IN</div>
     </header>
 
     <nav>
@@ -610,7 +672,6 @@ def main():
         sitemap_urls.append(f"<url><loc>{DOMAIN}/p/{slug}/</loc><lastmod>{iso_date}</lastmod><priority>0.8</priority></url>")
 
     epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    # Sort: major national/state exams first within same date, then newest date
     for k in buckets:
         buckets[k].sort(key=lambda x: ((x["dt"] or epoch).date(), x["major"], x["dt"] or epoch), reverse=True)
     cleaned.sort(key=lambda x: ((x["dt"] or epoch).date(), x["major"], x["dt"] or epoch), reverse=True)
