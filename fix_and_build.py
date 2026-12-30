@@ -15,6 +15,7 @@ MAX_PER_BOX = 100
 NEW_HOURS = 72
 MAX_NEW_PER_BOX = 5
 LAST_DATE_WARN_DAYS = 5
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TILE_COLORS = [
@@ -679,18 +680,18 @@ def main():
             i += 1
         seen_slugs.add(slug)
 
-        new_dt = parse_date(p.get("publishedAt"))
-        raw_date = p.get("publishedAt") or p.get("updatedDate") or p.get("notificationDate") or p.get("date")
-        sort_dt = parse_date(raw_date)
+        pub_dt = parse_date(p.get("publishedAt") or p.get("notificationDate"))
+        upd_dt = parse_date(p.get("updatedDate") or p.get("date"))
+        raw_dt = pub_dt or upd_dt
 
-        yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", title)]
-        if sort_dt and yrs and max(yrs) <= now.year - 2 and sort_dt.year >= now.year:
-            sort_dt = datetime(max(yrs), 12, 31, tzinfo=timezone.utc)
-            new_dt = sort_dt
+        # Guard against stale-dated entries jumping ahead without promoting old years to Dec 31
+        if raw_dt and raw_dt > now + timedelta(days=1):
+            raw_dt = now
 
-        effective_dt = sort_dt or datetime(1970, 1, 1, tzinfo=timezone.utc)
+        has_real_date = raw_dt is not None
+        effective_dt = raw_dt or EPOCH
         iso_date = effective_dt.strftime("%Y-%m-%d")
-        display_date = clean_text(p.get("updatedDate") or p.get("notificationDate") or (iso_date if sort_dt else "Date TBA"))
+        display_date = clean_text(p.get("notificationDate") or p.get("publishedAt") or p.get("updatedDate") or "Date TBA")
         last_dt = parse_date(p.get("lastDate") or extracted_ld)
         cat = classify(p)
 
@@ -703,17 +704,20 @@ def main():
 
         list_order = p.get("_list_order") if isinstance(p.get("_list_order"), int) else idx
         item = {
-            "title": title, "slug": slug, "cat": cat, "dt": effective_dt,
-            "new_dt": new_dt, "last_dt": last_dt, "iso": iso_date, "order": list_order,
+            "title": title, "slug": slug, "cat": cat,
+            "dt": effective_dt, "has_date": has_real_date,
+            "new_dt": pub_dt or upd_dt, "last_dt": last_dt,
+            "iso": iso_date, "order": list_order,
             "isTicker": bool(p.get("isTicker")), "isHighlight": bool(p.get("isHighlight")),
         }
         cleaned.append(item)
         buckets[cat].append(item)
         sitemap_urls.append(f"<url><loc>{DOMAIN}/p/{slug}/</loc><lastmod>{iso_date}</lastmod><priority>0.8</priority></url>")
 
+    sort_key = lambda x: (1 if x["has_date"] else 0, x["dt"], -x["order"])
     for k in buckets:
-        buckets[k].sort(key=lambda x: (x["dt"], -x["order"]), reverse=True)
-    cleaned.sort(key=lambda x: (x["dt"], -x["order"]), reverse=True)
+        buckets[k].sort(key=sort_key, reverse=True)
+    cleaned.sort(key=sort_key, reverse=True)
 
     idx_file.write_text(render_homepage(buckets, cleaned, now), encoding="utf-8")
     (SITE_DIR / "sitemap.xml").write_text(
