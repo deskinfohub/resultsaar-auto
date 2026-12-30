@@ -36,13 +36,27 @@ SKIP_DOMAINS = (
     "sarkariresult.com", "sarkariresults.org", "freejobalert.com",
     "t.me", "telegram", "whatsapp.com", "facebook.com", "instagram.com",
     "twitter.com", "x.com", "youtube.com", "play.google.com", "apps.apple.com",
-    "sarkariresulttools", "pdfresizer"
+    "sarkariresulttools", "pdfresizer", "news.google.com"
 )
 
 BAD_ROW_WORDS = (
     "android app", "ios app", "apple ios", "telegram", "whatsapp",
     "join sarkari", "sarkari result tools", "signature resizer",
-    "pdf compress", "follow us", "download mobile app", "freejobalert"
+    "pdf compress", "follow us", "download mobile app", "download app",
+    "freejobalert", "follow fja", "add fja", "google news", "google discover"
+)
+
+FJA_CUTOFF_PHRASES = (
+    "know someone who can apply",
+    "found a mistake",
+    "more government jobs",
+    "about the author",
+    "other posts you might be interested",
+    "preparing for this exam",
+    "save this job",
+    "have a question about this job",
+    "add resultsaar.in on google",
+    "add fja on google",
 )
 
 OFFICIAL_HINTS = (
@@ -79,7 +93,6 @@ def fetch(url: str, timeout: int = 14) -> str:
     return ""
 
 def verify_official_url(url: str) -> bool:
-    """Source 3: Verify that the official portal/PDF link is reachable."""
     try:
         r = SESSION.head(url, timeout=7, allow_redirects=True)
         if 200 <= r.status_code < 400:
@@ -93,32 +106,59 @@ def verify_official_url(url: str) -> bool:
         return False
     return False
 
-def parse_post_date(text: str, fallback_dt: datetime) -> tuple[str, str]:
-    """Parse exact release date + time (e.g. '29 December 2026 | 04:15 PM') in IST -> UTC."""
+def parse_any_date(text: str, fallback_dt: datetime) -> tuple[str, str, bool]:
+    """Parse '30 December 2026 | 04:15 PM', 'December 30, 2026 05:40 AM', and '30/12/2026' in IST -> UTC."""
     txt = clean(text)
-    m_date = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", txt)
     m_time = re.search(r"(\d{1,2}:\d{2}\s*(?:AM|PM))", txt, re.I)
+    t_str = re.sub(r"\s+", " ", m_time.group(1).upper()) if m_time else ""
 
-    if m_date:
-        d_str = m_date.group(1)
-        if m_time:
-            t_str = re.sub(r"\s+", " ", m_time.group(1).upper())
+    # Format 1: 30 December 2026 / 30 Dec 2026
+    m1 = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", txt)
+    if m1:
+        d_str = m1.group(1)
+        if t_str:
             for fmt in ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"):
                 try:
                     dt_ist = datetime.strptime(f"{d_str} {t_str}", fmt).replace(tzinfo=IST)
-                    dt_utc = dt_ist.astimezone(timezone.utc)
-                    return dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y | %I:%M %p")
+                    return dt_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y | %I:%M %p"), True
                 except ValueError:
                     continue
         for fmt in ("%d %B %Y", "%d %b %Y"):
             try:
                 dt_ist = datetime.strptime(d_str, fmt).replace(tzinfo=IST)
-                dt_utc = dt_ist.astimezone(timezone.utc)
-                return dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y")
+                return dt_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y"), True
             except ValueError:
                 continue
 
-    return fallback_dt.strftime("%Y-%m-%dT%H:%M:%SZ"), fallback_dt.strftime("%d %b %Y")
+    # Format 2: December 30, 2026 / Dec 30, 2026 (FreeJobAlert format)
+    m2 = re.search(r"([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})", txt)
+    if m2:
+        d_str = re.sub(r",\s*", ", ", m2.group(1))
+        if t_str:
+            for fmt in ("%B %d, %Y %I:%M %p", "%b %d, %Y %I:%M %p"):
+                try:
+                    dt_ist = datetime.strptime(f"{d_str} {t_str}", fmt).replace(tzinfo=IST)
+                    return dt_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y | %I:%M %p"), True
+                except ValueError:
+                    continue
+        for fmt in ("%B %d, %Y", "%b %d, %Y"):
+            try:
+                dt_ist = datetime.strptime(d_str, fmt).replace(tzinfo=IST)
+                return dt_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y"), True
+            except ValueError:
+                continue
+
+    # Format 3: 30/12/2026 or 30-12-2026
+    m3 = re.search(r"(\d{1,2}[-/]\d{1,2}[-/]\d{4})", txt)
+    if m3:
+        for fmt in ("%d/%m/%Y", "%d-%m-%Y"):
+            try:
+                dt_ist = datetime.strptime(m3.group(1), fmt).replace(tzinfo=IST)
+                return dt_ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), dt_ist.strftime("%d %b %Y"), True
+            except ValueError:
+                continue
+
+    return fallback_dt.strftime("%Y-%m-%dT%H:%M:%SZ"), fallback_dt.strftime("%d %b %Y"), False
 
 def extract_clean_sr_table(soup: BeautifulSoup) -> str:
     """Extract the full SarkariResult main table safely without wiping nested tables."""
@@ -154,10 +194,9 @@ def extract_clean_sr_table(soup: BeautifulSoup) -> str:
     if not table:
         return ""
 
-    for tag in table.find_all(["script", "style", "iframe", "ins", "noscript", "form"]):
+    for tag in table.find_all(["script", "style", "iframe", "ins", "noscript", "form", "svg", "button"]):
         tag.decompose()
 
-    # Only filter leaf rows — never decompose an outer <tr> that wraps a nested <table>
     for tr in list(table.find_all("tr")):
         if tr.find("table"):
             continue
@@ -193,36 +232,71 @@ def extract_clean_sr_table(soup: BeautifulSoup) -> str:
     return html_str
 
 def extract_clean_fja_content(soup: BeautifulSoup) -> str:
-    """Extract main content tables/lists from FreeJobAlert detail pages and rebrand cleanly."""
+    """Extract ONLY clean job tables/headings/paragraphs/lists from FreeJobAlert (zero SVGs, zero share/author/related junk)."""
     body = soup.select_one("div.entry-content, div.post-content, article")
     if not body:
         return ""
-    b_soup = BeautifulSoup(str(body), "html.parser")
-    for tag in b_soup.find_all(["script", "style", "iframe", "ins", "noscript", "form", "img"]):
-        tag.decompose()
-    for a in b_soup.find_all("a", href=True):
-        href = a["href"].strip()
-        if any(d in href.lower() for d in SKIP_DOMAINS):
-            a.unwrap()
-        else:
-            a["target"] = "_blank"
-            a["rel"] = "noopener noreferrer"
-    for tbl in b_soup.find_all("table"):
-        tbl["class"] = "sr-table sr-full-table"
-        for tag in tbl.find_all(True):
-            for attr in ("width", "height", "cellspacing", "cellpadding", "border"):
-                tag.attrs.pop(attr, None)
-    html_str = str(b_soup)
-    html_str = re.sub(r"freejobalert(\.com)?", "ResultSaar.in", html_str, flags=re.I)
-    return html_str if len(clean(b_soup.get_text(" ", strip=True))) >= 150 else ""
 
-def extract_detail_and_verify(title: str, cat: str, source_url: str, last_date: str, fallback_dt: datetime, source_name: str):
+    b_soup = BeautifulSoup(str(body), "html.parser")
+    for tag in b_soup.find_all(["script", "style", "iframe", "ins", "noscript", "form", "img", "svg", "button", "nav", "aside", "header", "footer", "figure", "picture"]):
+        tag.decompose()
+
+    clean_parts = []
+    for el in b_soup.find_all(["h2", "h3", "p", "ul", "ol", "table"], recursive=True):
+        if el.name != "table" and el.find_parent("table"):
+            continue
+        txt_low = clean(el.get_text(" ", strip=True)).lower()
+        if not txt_low:
+            continue
+        if any(cut in txt_low for cut in FJA_CUTOFF_PHRASES):
+            break
+        if any(bad in txt_low for bad in ("download mobile app", "trending latest jobs", "free job alerts by email", "follow fja", "jump to", "share", "copy link", "preferred source", "by arun kumar", "updated ")):
+            if len(txt_low) < 220:
+                continue
+
+        if el.name == "table":
+            for tr in list(el.find_all("tr")):
+                r_low = clean(tr.get_text(" ", strip=True)).lower()
+                if any(bad in r_low for bad in BAD_ROW_WORDS):
+                    tr.decompose()
+            for a in el.find_all("a", href=True):
+                if any(d in a["href"].lower() for d in SKIP_DOMAINS):
+                    a.unwrap()
+                else:
+                    a["target"] = "_blank"
+                    a["rel"] = "noopener noreferrer"
+            for tag in el.find_all(True):
+                for attr in ("width", "height", "cellspacing", "cellpadding", "border", "style", "class"):
+                    tag.attrs.pop(attr, None)
+            el["class"] = "sr-table sr-full-table"
+            if len(clean(el.get_text(" ", strip=True))) > 30:
+                clean_parts.append(str(el))
+        else:
+            for a in el.find_all("a", href=True):
+                if any(d in a["href"].lower() for d in SKIP_DOMAINS):
+                    a.unwrap()
+                else:
+                    a["target"] = "_blank"
+                    a["rel"] = "noopener noreferrer"
+            for tag in el.find_all(True):
+                for attr in ("style", "class"):
+                    tag.attrs.pop(attr, None)
+            el.attrs.pop("style", None)
+            el.attrs.pop("class", None)
+            clean_parts.append(str(el))
+
+    html_str = "\n".join(clean_parts)
+    html_str = re.sub(r"free\s*job\s*alert(\.com)?", "ResultSaar.in", html_str, flags=re.I)
+    html_str = re.sub(r"\bFJA\b", "ResultSaar.in", html_str)
+    plain_len = len(re.sub(r"<[^>]+>", "", html_str).strip())
+    return f'<div class="fja-clean">{html_str}</div>' if plain_len >= 150 else ""
+
+def extract_detail_and_verify(title: str, cat: str, source_url: str, last_date: str, fallback_dt: datetime, source_name: str, list_post_date: str = ""):
     html_text = fetch(source_url)
     if not html_text:
         return None
 
-    pub_iso = fallback_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-    disp_date = fallback_dt.strftime("%d %b %Y")
+    pub_iso, disp_date, found_date = parse_any_date(list_post_date, fallback_dt)
     short_info = f"Official update for {title}. Check Important Dates, Fee, Age Limit, Vacancy Details, and Verified Official Links below."
     dates, fees, ages, raw_links = [], [], [], []
     seen_urls = set()
@@ -243,9 +317,19 @@ def extract_detail_and_verify(title: str, cat: str, source_url: str, last_date: 
         k = clean(tds[0].get_text(" ", strip=True)).lower()
         v = clean(tds[1].get_text(" ", strip=True))
         if "post date" in k and v:
-            pub_iso, disp_date = parse_post_date(v, fallback_dt)
+            p_iso, d_str, ok = parse_any_date(v, fallback_dt)
+            if ok:
+                pub_iso, disp_date, found_date = p_iso, d_str, True
         elif "short information" in k and len(v) > 25:
             short_info = re.sub(r"(sarkari\s*result|free\s*job\s*alert)(\.com)?", "ResultSaar.in", v, flags=re.I)
+
+    if not found_date or source_name == "freejobalert":
+        page_head_txt = clean(soup.get_text(" ", strip=True))[:2500]
+        m_upd = re.search(r"Updated\s+([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4}(?:\s+\d{1,2}:\d{2}\s*(?:AM|PM))?)", page_head_txt, re.I)
+        if m_upd:
+            p_iso, d_str, ok = parse_any_date(m_upd.group(1), fallback_dt)
+            if ok:
+                pub_iso, disp_date, found_date = p_iso, d_str, True
 
     for td in soup.find_all(["td", "div"]):
         low = clean(td.get_text(" ", strip=True)).lower()
@@ -254,12 +338,6 @@ def extract_detail_and_verify(title: str, cat: str, source_url: str, last_date: 
             continue
         if "important dates" in low and not dates:
             dates = lis[:12]
-            if not last_date:
-                for d_line in dates:
-                    m = re.search(r"last\s*date.*?(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})", d_line, re.I)
-                    if m:
-                        last_date = m.group(1)
-                        break
         elif "application fee" in low and not fees:
             fees = lis[:10]
         elif "age limit" in low and not ages:
@@ -352,8 +430,7 @@ def pull_sarkariresult(seen: set, now: datetime) -> list[dict]:
             seen.add(k)
             m = re.search(r"Last\s*Date\s*:?\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{4})", clean(li.get_text(" ", strip=True)), re.I)
             last_date = m.group(1) if m else ""
-            # Descending fallback timestamps preserve exact top-to-bottom release order if date is missing
-            fallback_dt = now - timedelta(minutes=idx * 5)
+            fallback_dt = now - timedelta(days=3, minutes=idx * 10)
             item = extract_detail_and_verify(title, cat, href, last_date, fallback_dt, "sarkariresult")
             if item:
                 results.append(item)
@@ -376,6 +453,7 @@ def pull_freejobalert(seen: set, now: datetime) -> list[dict]:
             tds = tr.find_all("td")
             if len(tds) < 4:
                 continue
+            list_post_date = clean(tds[0].get_text(" ", strip=True))
             board = clean(tds[1].get_text(" ", strip=True))
             post = clean(tds[2].get_text(" ", strip=True))
             last_date = clean(tds[-2].get_text(" ", strip=True)) if len(tds) >= 5 else ""
@@ -389,8 +467,8 @@ def pull_freejobalert(seen: set, now: datetime) -> list[dict]:
                 continue
             seen.add(k)
             ld = last_date if re.search(r"\d{2}[-/]\d{2}[-/]\d{4}", last_date) else ""
-            fallback_dt = now - timedelta(minutes=idx * 5)
-            item = extract_detail_and_verify(title, cat, href, ld, fallback_dt, "freejobalert")
+            fallback_dt = now - timedelta(days=3, minutes=idx * 10)
+            item = extract_detail_and_verify(title, cat, href, ld, fallback_dt, "freejobalert", list_post_date=list_post_date)
             if item:
                 results.append(item)
                 count += 1
@@ -405,12 +483,13 @@ def main():
     raw = json.loads(POSTS_FILE.read_text(encoding="utf-8")) if POSTS_FILE.exists() else {"posts": []}
     posts = raw.get("posts", raw) if isinstance(raw, dict) else raw
 
-    # Auto-clean any broken empty detailHtml entries from earlier runs
+    # Auto-clean any broken empty tables OR giant-SVG FreeJobAlert dumps from earlier runs
     wiped_broken = 0
     for p in posts:
         if isinstance(p, dict) and p.get("detailHtml"):
-            visible_len = len(re.sub(r"<[^>]+>", "", str(p["detailHtml"])).strip())
-            if visible_len < 150:
+            dh = str(p["detailHtml"])
+            visible_len = len(re.sub(r"<[^>]+>", "", dh).strip())
+            if visible_len < 150 or "<svg" in dh.lower() or "follow fja" in dh.lower() or "about the author" in dh.lower():
                 p["detailHtml"] = ""
                 wiped_broken += 1
 
@@ -420,7 +499,7 @@ def main():
     new_fja = pull_freejobalert(seen, now)
     new_posts = new_sr + new_fja
 
-    # Upgrade up to 50 existing posts missing full detailHtml (also refreshes exact release time)
+    # Upgrade up to 50 existing posts missing clean detailHtml + refresh their real release timestamp
     upgraded = 0
     for p in posts:
         if upgraded >= 50:
@@ -440,18 +519,27 @@ def main():
                             continue
                         tds = tr.find_all("td")
                         if len(tds) >= 2 and "post date" in clean(tds[0].get_text(" ", strip=True)).lower():
-                            pub_iso, disp_date = parse_post_date(tds[1].get_text(" ", strip=True), now)
-                            p["publishedAt"] = pub_iso
-                            p["updatedDate"] = disp_date
+                            pub_iso, disp_date, ok = parse_any_date(tds[1].get_text(" ", strip=True), now)
+                            if ok:
+                                p["publishedAt"] = pub_iso
+                                p["updatedDate"] = disp_date
                             break
                 time.sleep(0.15)
             elif "freejobalert.com" in src.lower():
                 html_text = fetch(src)
                 if html_text:
-                    fja_html = extract_clean_fja_content(BeautifulSoup(html_text, "html.parser"))
+                    soup = BeautifulSoup(html_text, "html.parser")
+                    fja_html = extract_clean_fja_content(soup)
                     if fja_html:
                         p["detailHtml"] = fja_html
                         upgraded += 1
+                    head_txt = clean(soup.get_text(" ", strip=True))[:2500]
+                    m_upd = re.search(r"Updated\s+([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4}(?:\s+\d{1,2}:\d{2}\s*(?:AM|PM))?)", head_txt, re.I)
+                    if m_upd:
+                        pub_iso, disp_date, ok = parse_any_date(m_upd.group(1), now)
+                        if ok:
+                            p["publishedAt"] = pub_iso
+                            p["updatedDate"] = disp_date
                 time.sleep(0.15)
 
     if new_posts or upgraded or wiped_broken:
@@ -459,7 +547,7 @@ def main():
         POSTS_FILE.write_text(json.dumps({"posts": posts}, indent=2, ensure_ascii=False), encoding="utf-8")
 
     verified_count = sum(1 for p in new_posts if p.get("officialVerified"))
-    print(f"\n3-Source Update Complete: +{len(new_sr)} SarkariResult, +{len(new_fja)} FreeJobAlert ({verified_count} Official Verified), cleared {wiped_broken} broken tables, upgraded {upgraded} pages.")
+    print(f"\nUpdate Complete: +{len(new_sr)} SarkariResult, +{len(new_fja)} FreeJobAlert ({verified_count} Official Verified), cleaned {wiped_broken} broken/SVG pages, upgraded {upgraded} pages.")
     subprocess.run([sys.executable, "fix_and_build.py"], check=True)
 
 if __name__ == "__main__":

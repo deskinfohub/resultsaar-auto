@@ -117,28 +117,49 @@ def parse_date(val) -> datetime | None:
     if not s or s.lower() in ("n/a", "na", "none", "district wise", "various"):
         return None
 
-    # ISO timestamp first
+    # 1. ISO timestamp
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
         return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except ValueError:
         pass
 
-    # Date + Time (e.g. '29 Dec 2026 | 04:15 PM')
-    m_date = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", s)
     m_time = re.search(r"(\d{1,2}:\d{2}\s*(?:AM|PM))", s, re.I)
-    if m_date and m_time:
-        t_str = re.sub(r"\s+", " ", m_time.group(1).upper())
-        for fmt in ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"):
+    t_str = re.sub(r"\s+", " ", m_time.group(1).upper()) if m_time else ""
+
+    # 2. Day Month Year (e.g. '30 Dec 2026 | 04:15 PM')
+    m1 = re.search(r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", s)
+    if m1:
+        if t_str:
+            for fmt in ("%d %B %Y %I:%M %p", "%d %b %Y %I:%M %p"):
+                try:
+                    return datetime.strptime(f"{m1.group(1)} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+                except ValueError:
+                    continue
+        for fmt in ("%d %B %Y", "%d %b %Y"):
             try:
-                return datetime.strptime(f"{m_date.group(1)} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+                return datetime.strptime(m1.group(1), fmt).replace(tzinfo=IST).astimezone(timezone.utc)
             except ValueError:
                 continue
 
-    for fmt in (
-        "%d %b %Y", "%d %B %Y", "%Y-%m-%d",
-        "%d-%m-%Y", "%d/%m/%Y", "%d/%m/%y", "%d-%m-%y"
-    ):
+    # 3. Month Day, Year (FreeJobAlert: 'December 30, 2026 05:40 AM')
+    m2 = re.search(r"([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})", s)
+    if m2:
+        d_str = re.sub(r",\s*", ", ", m2.group(1))
+        if t_str:
+            for fmt in ("%B %d, %Y %I:%M %p", "%b %d, %Y %I:%M %p"):
+                try:
+                    return datetime.strptime(f"{d_str} {t_str}", fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+                except ValueError:
+                    continue
+        for fmt in ("%B %d, %Y", "%b %d, %Y"):
+            try:
+                return datetime.strptime(d_str, fmt).replace(tzinfo=IST).astimezone(timezone.utc)
+            except ValueError:
+                continue
+
+    # 4. Numeric dates
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d/%m/%y", "%d-%m-%y"):
         try:
             return datetime.strptime(s[:20], fmt).replace(tzinfo=IST).astimezone(timezone.utc)
         except ValueError:
@@ -259,11 +280,19 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
         f"</tr>"
     )
 
-    # Blank-page safety guard: only use detailHtml if it actually has >= 150 chars of real text
-    detail_text_len = len(re.sub(r"<[^>]+>", "", str(p.get("detailHtml") or "")).strip())
-    if detail_text_len >= 150:
+    raw_detail = str(p.get("detailHtml") or "")
+    detail_low = raw_detail.lower()
+    detail_text_len = len(re.sub(r"<[^>]+>", "", raw_detail).strip())
+    is_clean_detail = (
+        detail_text_len >= 150
+        and "<svg" not in detail_low
+        and "follow fja" not in detail_low
+        and "about the author" not in detail_low
+    )
+
+    if is_clean_detail:
         main_table_html = (
-            f'<div class="sr-rich-wrap">{p["detailHtml"]}</div>'
+            f'<div class="sr-rich-wrap">{raw_detail}</div>'
             f'<table class="sr-table" style="margin-top:-1px">'
             f'<tr style="background:#fff7ed">'
             f'<td class="lnk-lbl" style="color:#008080">Free Mock Tests, PYQs &amp; Notes (MeritSure)</td>'
@@ -357,11 +386,14 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     .sr-table{{width:100%;border-collapse:collapse;margin:14px 0 22px;border:1px solid #888}}
     .sr-table td,.sr-table th{{border:1px solid #888;padding:11px 12px;vertical-align:top}}
     .sr-rich-wrap{{overflow-x:auto;margin:14px 0 0}}
-    .sr-rich-wrap table{{width:100% !important;border-collapse:collapse;border:1px solid #888;margin:0}}
+    .sr-rich-wrap table{{width:100% !important;border-collapse:collapse;border:1px solid #888;margin:0 0 12px}}
     .sr-rich-wrap td,.sr-rich-wrap th{{border:1px solid #888;padding:10px 12px;vertical-align:top}}
     .sr-rich-wrap h1,.sr-rich-wrap h2,.sr-rich-wrap h3{{margin:4px 0;font-family:Georgia,"Times New Roman",serif}}
     .sr-rich-wrap ul{{margin:0;padding-left:20px}}
     .sr-rich-wrap li{{margin-bottom:6px}}
+    .sr-rich-wrap svg,.sr-rich-wrap img,.sr-rich-wrap button{{display:none !important}}
+    .fja-clean h2,.fja-clean h3{{color:#008000;font-size:17px;margin:14px 0 6px}}
+    .fja-clean p{{margin:6px 0}}
     .sr-banner{{text-align:center;background:#fff;font-family:Georgia,"Times New Roman",serif}}
     .sr-banner h1{{margin:0;font-size:21px;color:#ff00ff;font-weight:700}}
     .sr-banner p{{margin:5px 0 0;font-weight:700;color:#008000;font-size:17px}}
@@ -648,6 +680,13 @@ def main():
         new_dt = parse_date(p.get("publishedAt"))
         raw_date = p.get("publishedAt") or p.get("updatedDate") or p.get("notificationDate") or p.get("date")
         sort_dt = parse_date(raw_date)
+
+        # Cap old 2019–2024 posts that lacked a real date so they never jump above 2026/2027 releases
+        yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", title)]
+        if sort_dt and yrs and max(yrs) <= now.year - 2 and sort_dt.year >= now.year:
+            sort_dt = datetime(max(yrs), 12, 31, tzinfo=timezone.utc)
+            new_dt = sort_dt
+
         iso_date = (sort_dt or now).strftime("%Y-%m-%d")
         display_date = clean_text(p.get("updatedDate") or p.get("notificationDate") or iso_date)
         last_dt = parse_date(p.get("lastDate") or extracted_ld)
@@ -677,7 +716,7 @@ def main():
         sitemap_urls.append(f"<url><loc>{DOMAIN}/p/{slug}/</loc><lastmod>{iso_date}</lastmod><priority>0.8</priority></url>")
 
     epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    # Sort strictly by release timestamp (newest first), preserving source list order on ties
+    # Strict latest-first chronological order, preserving source list order on identical timestamps
     for k in buckets:
         buckets[k].sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
     cleaned.sort(key=lambda x: (x["dt"] or epoch, -x["order"]), reverse=True)
