@@ -10,6 +10,7 @@ MERITSURE_URL = "https://meritsure.resultsaar.in"
 SITE_DIR = Path("site")
 POSTS_FILE = SITE_DIR / "posts.json"
 OUT_POSTS_DIR = SITE_DIR / "p"
+INITIAL_PER_BOX = 25
 MAX_PER_BOX = 100
 NEW_HOURS = 72
 MAX_NEW_PER_BOX = 5
@@ -74,7 +75,7 @@ MERITSURE_CSS = """
     .disclaimer-box h3{margin:0 0 6px;color:#ab183d;font-size:15px}
     .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:10px 0 6px;font-weight:700}
     .footer-links a{color:#0000ee;text-decoration:none}
-    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:14px 12px}.ms-tags{justify-content:center}.ms-hero h2{font-size:16px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}.hdr-logo-img{height:38px}}
+    @media(max-width:720px){.ms-hero{flex-direction:column;text-align:center;padding:12px 10px}.ms-tags{justify-content:center}.ms-hero h2{font-size:15px}.ms-hero-right{width:100%}.ms-hero-btn{width:100%;text-align:center}.hdr-logo-img{height:38px}}
 """
 
 def clean_text(val) -> str:
@@ -114,7 +115,7 @@ def parse_date(val) -> datetime | None:
     if not val:
         return None
     s = clean_text(val)
-    if not s or s.lower() in ("n/a", "na", "none", "district wise", "various"):
+    if not s or s.lower() in ("n/a", "na", "none", "district wise", "various", "date tba"):
         return None
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -366,15 +367,15 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     nav a{{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 12px;border-right:1px solid #333}}
     nav a:hover{{background:#ab183d}}
     {MERITSURE_CSS}
-    .post-meta{{margin:14px 0;border-collapse:collapse;width:100%}}
-    .post-meta td{{padding:6px 8px;vertical-align:top}}
+    .post-meta{{margin:14px 0;border-collapse:collapse;width:100%;table-layout:fixed}}
+    .post-meta td{{padding:6px 8px;vertical-align:top;overflow-wrap:anywhere}}
     .lbl-red{{color:#ff0000;font-weight:700;width:170px}}
     .title-main{{color:#0000ff;font-size:19px;font-weight:700}}
-    .sr-table{{width:100%;border-collapse:collapse;margin:14px 0 22px;border:1px solid #888}}
-    .sr-table td,.sr-table th{{border:1px solid #888;padding:11px 12px;vertical-align:top}}
+    .sr-table{{width:100%;border-collapse:collapse;margin:14px 0 22px;border:1px solid #888;table-layout:fixed}}
+    .sr-table td,.sr-table th{{border:1px solid #888;padding:11px 12px;vertical-align:top;overflow-wrap:anywhere}}
     .sr-rich-wrap{{overflow-x:auto;margin:14px 0 0}}
     .sr-rich-wrap table{{width:100% !important;border-collapse:collapse;border:1px solid #888;margin:0 0 12px}}
-    .sr-rich-wrap td,.sr-rich-wrap th{{border:1px solid #888;padding:10px 12px;vertical-align:top}}
+    .sr-rich-wrap td,.sr-rich-wrap th{{border:1px solid #888;padding:10px 12px;vertical-align:top;overflow-wrap:anywhere}}
     .sr-rich-wrap h1,.sr-rich-wrap h2,.sr-rich-wrap h3{{margin:4px 0;font-family:Georgia,"Times New Roman",serif}}
     .sr-rich-wrap ul{{margin:0;padding-left:20px}}
     .sr-rich-wrap li{{margin-bottom:6px}}
@@ -387,14 +388,14 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
     .sec-green{{font-family:Georgia,"Times New Roman",serif;color:#008000;font-size:19px;font-weight:700;text-align:center;margin:0 0 8px}}
     .sr-table ul{{margin:0;padding-left:20px}}
     .sr-table li{{margin-bottom:6px}}
-    .vac-table{{width:100%;border-collapse:collapse}}
+    .vac-table{{width:100%;border-collapse:collapse;table-layout:fixed}}
     .vac-table th{{background:#f3f4f6;color:#000;font-weight:700;text-align:center;font-size:14px}}
     .lnk-lbl{{font-family:Georgia,"Times New Roman",serif;color:#ff00ff;font-weight:700;text-align:center;width:50%;font-size:18px}}
     .lnk-val{{font-family:Georgia,"Times New Roman",serif;text-align:center;font-weight:700;font-size:18px}}
     .lnk-val a{{color:#0000a0;text-decoration:none}}
     .lnk-val a:hover{{text-decoration:underline}}
     footer{{text-align:center;padding:12px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:650px){{nav a{{font-size:12px;padding:8px 8px}}.split-row td{{display:block;width:100%}}.lbl-red{{width:110px}}.lnk-lbl,.lnk-val{{font-size:14px}}}}
+    @media(max-width:650px){{body{{font-size:12.5px}}nav a{{font-size:10.5px;padding:7px 6px}}.lbl-red{{width:95px;font-size:11.5px}}.title-main{{font-size:15px}}.sr-table td,.sr-table th{{padding:7px 6px;font-size:11.5px}}.sec-green{{font-size:15px}}.lnk-lbl,.lnk-val{{font-size:13px}}}}
   </style>
 </head>
 <body>
@@ -432,17 +433,28 @@ def render_detail_page(p: dict, title: str, slug: str, iso_date: str, display_da
 </html>"""
 
 def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
-    def render_list(items):
-        rows = []
+    def render_list(items, box_id: str):
+        capped = items[:MAX_PER_BOX]
+        initial_rows = []
+        extra_rows = []
         new_count = 0
-        for it in items[:MAX_PER_BOX]:
+        for idx, it in enumerate(capped):
             new_b = ""
             if new_count < MAX_NEW_PER_BOX and is_new_72h(it["new_dt"], now):
                 new_b = '<span class="new-badge">NEW</span>'
                 new_count += 1
             ld_b = last_date_badge(it["last_dt"], now)
-            rows.append(f'<li><a href="/p/{it["slug"]}/">{esc(it["title"])}</a>{new_b}{ld_b}</li>')
-        return "\n".join(rows) or "<li>No updates yet.</li>"
+            li = f'<li><a href="/p/{it["slug"]}/">{esc(it["title"])}</a>{new_b}{ld_b}</li>'
+            if idx < INITIAL_PER_BOX:
+                initial_rows.append(li)
+            else:
+                extra_rows.append(li)
+        body = "\n".join(initial_rows) or "<li>No updates yet.</li>"
+        if extra_rows:
+            body += f'\n</ul><ul class="more-list" id="more-{box_id}" hidden>\n' + "\n".join(extra_rows) + "\n</ul>"
+            btn = f'<button type="button" class="view-more-btn" data-target="more-{box_id}" data-count="{len(extra_rows)}">View more ({len(extra_rows)})</button>'
+            return body + "\n" + btn
+        return body + "\n</ul>"
 
     highlights = [i for i in all_items if i["isHighlight"]][:8]
     if len(highlights) < 8:
@@ -508,18 +520,21 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
     #searchResults{{max-width:560px;margin:0 auto;text-align:left;border:1px solid #ab183d;border-top:none;display:none;max-height:280px;overflow:auto;background:#fff}}
     #searchResults a{{display:block;padding:9px 10px;border-bottom:1px solid #eee;color:#0000ee;text-decoration:none;font-size:14px}}
     .tiles{{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}}
-    .tile{{color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-align:center;padding:12px 8px;display:flex;align-items:center;justify-content:center;min-height:66px;line-height:1.3}}
+    .tile{{color:#fff;text-decoration:none;font-weight:700;font-size:14px;text-align:center;padding:12px 8px;display:flex;align-items:center;justify-content:center;min-height:66px;line-height:1.3;overflow-wrap:anywhere}}
     .tile:hover{{opacity:.92}}
     .grid-3{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}}
-    .box{{border:2px solid #e09132;background:#fff}}
+    .box{{border:2px solid #e09132;background:#fff;min-width:0}}
     .box h2{{margin:0;background:#ab183d;color:#fff;text-align:center;padding:8px 6px;font-size:21px;font-weight:700}}
-    .box ul{{margin:0;padding:12px 14px 14px 26px;line-height:1.45}}
-    .box li{{margin-bottom:13px;font-size:15px;font-weight:400}}
+    .box ul{{margin:0;padding:12px 14px 8px 26px;line-height:1.45}}
+    .box ul.more-list{{padding-top:0}}
+    .box li{{margin-bottom:13px;font-size:15px;font-weight:400;overflow-wrap:anywhere}}
     .box a{{color:#0000ee;text-decoration:underline;font-weight:400}}
     .box a:visited{{color:#551a8b}}
+    .view-more-btn{{display:block;width:calc(100% - 20px);margin:4px 10px 10px;padding:7px 10px;background:#fff7ed;color:#ab183d;border:1px solid #e09132;font-weight:700;font-size:12.5px;cursor:pointer;border-radius:3px}}
+    .view-more-btn:hover{{background:#ffedd5}}
     .new-badge{{background:#ff0000;color:#fff;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:2px;text-decoration:none;display:inline-block;margin-left:5px;vertical-align:middle}}
     footer{{text-align:center;padding:14px;margin-top:10px;border-top:2px solid #ab183d;font-size:13px;color:#333}}
-    @media(max-width:820px){{nav a{{font-size:12px;padding:9px 9px}}.tiles{{grid-template-columns:repeat(2,1fr)}}.grid-3{{grid-template-columns:1fr}}}}
+    @media(max-width:820px){{nav a{{font-size:10px;padding:7px 5px}}.tiles{{grid-template-columns:repeat(2,1fr);gap:4px}}.tile{{font-size:11px;padding:8px 5px;min-height:48px}}.grid-3{{grid-template-columns:repeat(3,1fr);gap:4px}}.box h2{{font-size:13px;padding:6px 2px}}.box ul{{padding:6px 4px 6px 14px;line-height:1.3}}.box li{{font-size:10px;margin-bottom:6px}}.view-more-btn{{font-size:10px;padding:4px;width:calc(100% - 8px);margin:4px}}footer{{font-size:11px}}}}
   </style>
 </head>
 <body>
@@ -559,30 +574,30 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
     <main class="grid-3">
       <section class="box" id="results">
         <h2>Result</h2>
-        <ul>{render_list(buckets["result"])}</ul>
+        <ul>{render_list(buckets["result"], "results")}
       </section>
       <section class="box" id="admit-card">
         <h2>Admit Card</h2>
-        <ul>{render_list(buckets["admit_card"])}</ul>
+        <ul>{render_list(buckets["admit_card"], "admit-card")}
       </section>
       <section class="box" id="latest-jobs">
         <h2>Latest Job</h2>
-        <ul>{render_list(buckets["latest_job"])}</ul>
+        <ul>{render_list(buckets["latest_job"], "latest-jobs")}
       </section>
     </main>
 
     <div class="grid-3">
       <section class="box" id="answer-key">
         <h2>Answer Key</h2>
-        <ul>{render_list(buckets["answer_key"])}</ul>
+        <ul>{render_list(buckets["answer_key"], "answer-key")}
       </section>
       <section class="box" id="syllabus">
         <h2>Syllabus</h2>
-        <ul>{render_list(buckets["syllabus"])}</ul>
+        <ul>{render_list(buckets["syllabus"], "syllabus")}
       </section>
       <section class="box" id="admission">
         <h2>Admission</h2>
-        <ul>{render_list(buckets["admission"])}</ul>
+        <ul>{render_list(buckets["admission"], "admission")}
       </section>
     </div>
 
@@ -601,6 +616,20 @@ def render_homepage(buckets: dict, all_items: list, now: datetime) -> str:
         ? hits.map(x => `<a href="/p/${{x.s}}/">${{x.t}}</a>`).join("")
         : `<div style="padding:8px;color:#555">No matching exams found.</div>`;
       res.style.display = "block";
+    }});
+    document.querySelectorAll(".view-more-btn").forEach(btn => {{
+      btn.addEventListener("click", () => {{
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        const open = !target.hasAttribute("hidden");
+        if (open) {{
+          target.setAttribute("hidden", "");
+          btn.textContent = "View more (" + btn.dataset.count + ")";
+        }} else {{
+          target.removeAttribute("hidden");
+          btn.textContent = "Show less";
+        }}
+      }});
     }});
   </script>
 </body>
