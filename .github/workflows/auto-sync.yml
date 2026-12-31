@@ -1,4 +1,4 @@
-﻿name: ResultSaar Auto-Sync (Official + 3-Source)
+name: ResultSaar Auto-Sync (Official + 3-Source)
 
 on:
   schedule:
@@ -35,7 +35,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip'
 
       - name: Install dependencies
         run: pip install requests beautifulsoup4
