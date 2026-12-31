@@ -1,0 +1,105 @@
+:root {
+  --rs-navy: #0F2747;
+  --rs-navy-dark: #091a31;
+  --rs-saffron: #E87A1E;
+  --rs-bg: #F6F8FB;
+  --rs-card: #FFFFFF;
+  --rs-border: #DCE3EC;
+  --rs-text: #162235;
+  --rs-muted: #526075;
+  --rs-new: #DC2626;
+  --rs-date-bg: #FEF3C7;
+  --rs-date-text: #92400E;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--rs-bg) !important;
+  color: var(--rs-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif !important;
+  margin: 0;
+}
+
+/* Header & Brand Bar */
+header, .site-header, .topbar, .brand-bar {
+  background: var(--rs-navy) !important;
+  border-bottom: 3px solid var(--rs-saffron) !important;
+  color: #FFFFFF !important;
+}
+header a, .site-header a, .topbar a, .brand-bar a {
+  color: #FFFFFF !important;
+  text-decoration: none !important;
+}
+
+/* Compact 3-Column Grid (Mobile + Desktop) */
+.grid, .cols, .columns, .rs-grid {
+  gap: 8px !important;
+}
+.col, .card, .box, .rs-card {
+  background: var(--rs-card) !important;
+  border: 1px solid var(--rs-border) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: 0 1px 2px rgba(15, 39, 71, 0.05) !important;
+}
+.col h2, .col h3, .card-header, .box-title, .rs-col-head {
+  background: var(--rs-navy) !important;
+  color: #FFFFFF !important;
+  border-bottom: 2px solid var(--rs-saffron) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 7px 6px !important;
+  letter-spacing: 0.2px;
+}
+
+/* Dense Scannable Links (No Default Underlines) */
+.col ul, .card ul, .box ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.col li, .card li, .box li {
+  border-bottom: 1px solid #EEF2F7 !important;
+  padding: 6px 7px !important;
+  line-height: 1.32 !important;
+}
+.col li:last-child, .card li:last-child, .box li:last-child {
+  border-bottom: none !important;
+}
+.col li a, .card li a, .box li a {
+  color: var(--rs-navy) !important;
+  text-decoration: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+.col li a:hover, .card li a:hover, .box li a:hover {
+  color: var(--rs-saffron) !important;
+  text-decoration: underline !important;
+}
+
+/* Inline Non-Wrapping Badges */
+.badge-new, .new-badge, .tag-new, .badge {
+  display: inline-block !important;
+  white-space: nowrap !important;
+  background: var(--rs-new) !important;
+  color: #FFFFFF !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  padding: 1px 4px !important;
+  border-radius: 3px !important;
+  margin-left: 3px !important;
+  vertical-align: middle !important;
+}
+.badge-date, .last-date, .ld-badge {
+  display: inline-block !important;
+  white-space: nowrap !important;
+  background: var(--rs-date-bg) !important;
+  color: var(--rs-date-text) !important;
+  border: 1px solid #FDE68A !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  padding: 1px 4px !important;
+  border-radius: 3px !important;
+  margin-left: 3px !important;
+  vertical-align: middle !important;
+}
