@@ -12,8 +12,8 @@ import requests
 from bs4 import BeautifulSoup
 
 POSTS_FILE = Path("site/posts.json")
-SR_PER_CAT = 100
-FJA_PER_CAT = 100
+import os; SR_PER_CAT = int(os.getenv("SR_PER_CAT", "15"))
+FJA_PER_CAT = int(os.getenv("FJA_PER_CAT", "0"))
 RETENTION_YEARS = 3
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -196,7 +196,7 @@ def scrub_table(table: BeautifulSoup, rebrand_sr: bool = False) -> str:
     out = str(table)
     if rebrand_sr:
         out = re.sub(r"WWW\.SARKARIRESULT\.COM", "WWW.RESULTSAAR.IN", out, flags=re.I)
-        out = re.sub(r"Sarkari\s*Result®?\s*(Official)?", "ResultSaar.in", out, flags=re.I)
+        out = re.sub(r"Sarkari\s*ResultÂ®?\s*(Official)?", "ResultSaar.in", out, flags=re.I)
         out = re.sub(r"SarkariResult\.com", "ResultSaar.in", out, flags=re.I)
     return out
 
