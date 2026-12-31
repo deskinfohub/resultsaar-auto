@@ -1,4 +1,4 @@
-name: ResultSaar Auto-Sync (Official + 3-Source)
+﻿name: ResultSaar Auto-Sync (Official + 3-Source)
 
 on:
   schedule:
@@ -46,12 +46,9 @@ jobs:
         continue-on-error: true
 
       - name: Pull latest SarkariResult, compact & rebuild static site
-        timeout-minutes: 5
-        env:
-          SR_PER_CAT: '25'
-          SKIP_FJA: '1'
+        timeout-minutes: 6
         run: |
-          python -c "import auto_update as au; au.SR_PER_CAT=25; au.FJA_PER_CAT=0; au.main()"
+          python auto_update.py
           python fix_and_build.py
 
       - name: Validate public output
