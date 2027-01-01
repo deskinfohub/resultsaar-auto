@@ -25,6 +25,8 @@ def main():
     all_by_id={r['id']:r for r in combined}
     for r in existing+fresh:
         target=all_by_id.get(r['id'])
+        if target and r.get('reportedFacts') and (not target.get('reportedFacts') or r.get('factReportDate','') >= target.get('factReportDate','')):
+            for key in ('reportedFacts','factReportSource','factReportDate'):target[key]=r.get(key)
         if target and r.get('links'):
             target['links']=combine_links(target.get('links'),r.get('links'),cat=target.get('category',''))
             if r.get('reportedDate','')>target.get('reportedDate',''):

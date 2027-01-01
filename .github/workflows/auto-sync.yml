@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: '17 * * * *'
   push:
-    branches: [main, rc20-link-completeness]
+    branches: [main, rc20-compact-facts]
     paths:
       - '.github/workflows/auto-sync.yml'
       - 'scripts/sync_rc9.py'
@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Reconcile preview with latest main (generated content only)
-        if: github.ref == 'refs/heads/rc20-link-completeness'
+        if: github.ref == 'refs/heads/rc20-compact-facts'
         run: |
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
@@ -79,6 +79,11 @@ jobs:
           assert all(p.stat().st_size<25*1024*1024 for p in site.rglob('*') if p.is_file())
           assert 'Start preparing free' in (site/'index.html').read_text()
           assert 'brand-logo' in (site/'index.html').read_text()
+          assert 'Refresh listings' not in (site/'index.html').read_text()
+          assert 'Run source sync (admin)' not in (site/'index.html').read_text()
+          from rc20_sources import extract_facts
+          fact=extract_facts(['Important Dates','Last date to apply online: 20-01-2027','Application Fee','General: Rs. 500','Age Limit','Maximum Age: 30 years'])
+          assert fact['dates']['Application deadline']=='2027-01-20' and fact['fee']['General / UR']=='₹500' and fact['age']['Maximum age']=='30 years'
           from rc20_sources import parse_detail
           fixture='<article><h1>Railway Technician Result 2026</h1><table><tr><td>Ahmedabad result</td><td><a href="https://rrbahmedabad.gov.in/result/a.pdf">Open</a></td></tr><tr><td>Patna result</td><td><a href="https://rrbpatna.gov.in/result/b.pdf">Open</a></td></tr><tr><td>Scorecard</td><td><a href="https://rrb.gov.in/result/scorecard">Open</a></td></tr></table></article>'
           test=parse_detail(fixture,'https://www.freejobalert.com/articles/railway-technician-result-2026','results')
@@ -86,7 +91,7 @@ jobs:
           print('Validated',len(rows),'notice routes and three distinct result links')
           PY
       - name: Commit static site and source data to the current branch
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc20-link-completeness'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc20-compact-facts'
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
