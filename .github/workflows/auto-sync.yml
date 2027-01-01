@@ -25,11 +25,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Reconcile preview with latest main (generated content only)
+        if: github.ref == 'refs/heads/rc19-navy-repair'
+        run: |
+          git config user.name "ResultSaar Auto-Bot"
+          git config user.email "bot@resultsaar.in"
+          git fetch origin main
+          python - <<'PY'
+          import json, subprocess as sp
+          from pathlib import Path
+          def git(*args):
+              return sp.check_output(['git',*args],text=True)
+          def rows(s):
+              v=json.loads(s); return v['posts'] if isinstance(v,dict) else v
+          old=rows(git('show','HEAD:site/posts.json'))+rows(git('show','HEAD:site/archive.json'))
+          newest=rows(git('show','origin/main:site/posts.json'))+rows(git('show','origin/main:site/archive.json'))
+          result=sp.run(['git','merge','--no-commit','--no-ff','origin/main'])
+          conflicts=git('diff','--name-only','--diff-filter=U').splitlines()
+          if result.returncode and not conflicts: raise SystemExit('Merge failed')
+          for path in conflicts:
+              if not (path.startswith('site/') or path in ('data/discovered.json','data/reviewed.json')):
+                  raise SystemExit('Unexpected code conflict: '+path)
+              if sp.run(['git','cat-file','-e','origin/main:'+path]).returncode==0:
+                  sp.check_call(['git','checkout','origin/main','--',path])
+              else:
+                  sp.check_call(['git','rm','--',path])
+          Path('site/posts.json').write_text(json.dumps({'posts':old+newest},ensure_ascii=False),encoding='utf8')
+          Path('site/archive.json').write_text('[]',encoding='utf8')
+          print('Reconciled previous preview and latest main data; generator will rebuild all assets.')
+          PY
       - name: Discover official notices and secondary links
         if: github.event_name != 'push'
         run: timeout 600 python auto_update.py
@@ -57,6 +86,6 @@ jobs:
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
           git add site/ data/discovered.json
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet && ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then exit 0; fi
           git commit -m "Refresh ResultSaar RC19 notices and static pages"
           git push origin "HEAD:$GITHUB_REF_NAME"
