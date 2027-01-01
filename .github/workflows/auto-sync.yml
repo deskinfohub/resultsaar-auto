@@ -1,9 +1,9 @@
 name: ResultSaar Auto-Sync (Official + 3-Source)
 on:
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 * * * *'
   push:
-    branches: [main, rc19-navy-repair]
+    branches: [main, rc20-link-completeness]
     paths:
       - '.github/workflows/auto-sync.yml'
       - 'scripts/sync_rc9.py'
@@ -11,6 +11,7 @@ on:
       - 'data/sources.json'
       - 'auto_update.py'
       - 'fix_and_build.py'
+      - 'rc20_sources.py'
   workflow_dispatch:
 concurrency:
   group: resultsaar-sync-${{ github.ref }}
@@ -31,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Reconcile preview with latest main (generated content only)
-        if: github.ref == 'refs/heads/rc19-navy-repair'
+        if: github.ref == 'refs/heads/rc20-link-completeness'
         run: |
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
@@ -62,7 +63,6 @@ jobs:
       - name: Discover official notices and secondary links
         if: github.event_name != 'push'
         run: timeout 600 python auto_update.py
-        continue-on-error: true
       - name: Build ResultSaar static website
         run: python fix_and_build.py
       - name: Validate generated content
@@ -77,15 +77,21 @@ jobs:
           assert 'detailHtml' not in (site/'posts.json').read_text()
           assert 'MeritSure' in (site/'index.html').read_text()
           assert all(p.stat().st_size<25*1024*1024 for p in site.rglob('*') if p.is_file())
-          print('Validated',len(rows),'notice routes')
+          assert 'Start preparing free' in (site/'index.html').read_text()
+          assert 'brand-logo' in (site/'index.html').read_text()
+          from rc20_sources import parse_detail
+          fixture='<article><h1>Railway Technician Result 2026</h1><table><tr><td>Ahmedabad result</td><td><a href="https://rrbahmedabad.gov.in/result/a.pdf">Open</a></td></tr><tr><td>Patna result</td><td><a href="https://rrbpatna.gov.in/result/b.pdf">Open</a></td></tr><tr><td>Scorecard</td><td><a href="https://rrb.gov.in/result/scorecard">Open</a></td></tr></table></article>'
+          test=parse_detail(fixture,'https://www.freejobalert.com/articles/railway-technician-result-2026','results')
+          assert test and len(test['links'])==3
+          print('Validated',len(rows),'notice routes and three distinct result links')
           PY
       - name: Commit static site and source data to the current branch
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc19-navy-repair'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc20-link-completeness'
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
           git add site/ data/discovered.json
           if git diff --cached --quiet && ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then exit 0; fi
-          git commit -m "Refresh ResultSaar RC19 notices and static pages"
+          git commit -m "Refresh ResultSaar RC20 notices and static pages"
           git push origin "HEAD:$GITHUB_REF_NAME"
