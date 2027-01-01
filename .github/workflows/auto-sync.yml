@@ -1,10 +1,9 @@
 name: ResultSaar Auto-Sync (Official + 3-Source)
-
 on:
   schedule:
     - cron: '17 */2 * * *'
   push:
-    branches: [main]
+    branches: [main, rc19-navy-repair]
     paths:
       - '.github/workflows/auto-sync.yml'
       - 'scripts/sync_rc9.py'
@@ -13,62 +12,80 @@ on:
       - 'auto_update.py'
       - 'fix_and_build.py'
   workflow_dispatch:
-
 concurrency:
-  group: resultsaar-main-sync
-  cancel-in-progress: true
-
+  group: resultsaar-sync-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
-
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4
-
-      - name: Check official sources and bounded discovery
-        timeout-minutes: 3
-        run: python scripts/sync_rc9.py --skip-secondary
-        continue-on-error: true
-
-      - name: Pull latest SarkariResult, compact & rebuild static site
-        timeout-minutes: 6
+      - name: Reconcile preview with latest main (generated content only)
+        if: github.ref == 'refs/heads/rc19-navy-repair'
         run: |
-          python auto_update.py
-          python fix_and_build.py
-
-      - name: Validate public output
-        timeout-minutes: 1
-        run: python scripts/validate_rc11.py
+          git config user.name "ResultSaar Auto-Bot"
+          git config user.email "bot@resultsaar.in"
+          git fetch origin main
+          python - <<'PY'
+          import json, subprocess as sp
+          from pathlib import Path
+          def git(*args):
+              return sp.check_output(['git',*args],text=True)
+          def rows(s):
+              v=json.loads(s); return v['posts'] if isinstance(v,dict) else v
+          old=rows(git('show','HEAD:site/posts.json'))+rows(git('show','HEAD:site/archive.json'))
+          newest=rows(git('show','origin/main:site/posts.json'))+rows(git('show','origin/main:site/archive.json'))
+          result=sp.run(['git','merge','--no-commit','--no-ff','origin/main'])
+          conflicts=git('diff','--name-only','--diff-filter=U').splitlines()
+          if result.returncode and not conflicts: raise SystemExit('Merge failed')
+          for path in conflicts:
+              if not (path.startswith('site/') or path in ('data/discovered.json','data/reviewed.json')):
+                  raise SystemExit('Unexpected code conflict: '+path)
+              if sp.run(['git','cat-file','-e','origin/main:'+path]).returncode==0:
+                  sp.check_call(['git','checkout','origin/main','--',path])
+              else:
+                  sp.check_call(['git','rm','--',path])
+          Path('site/posts.json').write_text(json.dumps({'posts':old+newest},ensure_ascii=False),encoding='utf8')
+          Path('site/archive.json').write_text('[]',encoding='utf8')
+          print('Reconciled previous preview and latest main data; generator will rebuild all assets.')
+          PY
+      - name: Discover official notices and secondary links
+        if: github.event_name != 'push'
+        run: timeout 600 python auto_update.py
         continue-on-error: true
-
-      - name: Commit sanitized index, data, and rebuilt static site
+      - name: Build ResultSaar static website
+        run: python fix_and_build.py
+      - name: Validate generated content
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          site=Path('site')
+          rows=json.loads((site/'feed.json').read_text())
+          assert rows and len(rows)==len({r['i'] for r in rows})
+          assert all((site/'p'/r['i']/'index.html').is_file() for r in rows)
+          assert 'detailHtml' not in (site/'posts.json').read_text()
+          assert 'MeritSure' in (site/'index.html').read_text()
+          assert all(p.stat().st_size<25*1024*1024 for p in site.rglob('*') if p.is_file())
+          print('Validated',len(rows),'notice routes')
+          PY
+      - name: Commit static site and source data to the current branch
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc19-navy-repair'
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
-          git add site/
-          if [ -f data/discovered.json ]; then git add data/discovered.json; fi
-          if [ -f data/reviewed.json ]; then git add data/reviewed.json; fi
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Refresh ResultSaar notices and static SEO pages"
-          for i in 1 2 3; do
-            git fetch origin main
-            git rebase origin/main && break
-            git rebase --abort || true
-            sleep 2
-          done
-          git push origin HEAD:main
+          git add site/ data/discovered.json
+          if git diff --cached --quiet && ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then exit 0; fi
+          git commit -m "Refresh ResultSaar RC19 notices and static pages"
+          git push origin "HEAD:$GITHUB_REF_NAME"
