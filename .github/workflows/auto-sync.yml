@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: '17 */2 * * *'
   push:
-    branches: [main]
+    branches: [main, rc19-navy-repair]
     paths:
       - '.github/workflows/auto-sync.yml'
       - 'scripts/sync_rc9.py'
@@ -13,7 +13,7 @@ on:
       - 'fix_and_build.py'
   workflow_dispatch:
 concurrency:
-  group: resultsaar-main-sync
+  group: resultsaar-sync-${{ github.ref }}
   cancel-in-progress: false
 permissions:
   contents: write
@@ -47,11 +47,11 @@ jobs:
           assert all((site/'p'/r['i']/'index.html').is_file() for r in rows)
           assert 'detailHtml' not in (site/'posts.json').read_text()
           assert 'MeritSure' in (site/'index.html').read_text()
-          assert (site/'posts.json').stat().st_size<25*1024*1024
+          assert all(p.stat().st_size<25*1024*1024 for p in site.rglob('*') if p.is_file())
           print('Validated',len(rows),'notice routes')
           PY
-      - name: Commit static site and source data
-        if: github.ref == 'refs/heads/main'
+      - name: Commit static site and source data to the current branch
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/rc19-navy-repair'
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
@@ -59,4 +59,4 @@ jobs:
           git add site/ data/discovered.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Refresh ResultSaar RC19 notices and static pages"
-          git push origin HEAD:main
+          git push origin "HEAD:$GITHUB_REF_NAME"
