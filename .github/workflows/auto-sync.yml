@@ -1,5 +1,4 @@
 name: ResultSaar Auto-Sync (Official + 3-Source)
-
 on:
   schedule:
     - cron: '17 */2 * * *'
@@ -13,62 +12,51 @@ on:
       - 'auto_update.py'
       - 'fix_and_build.py'
   workflow_dispatch:
-
 concurrency:
   group: resultsaar-main-sync
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 permissions:
   contents: write
-
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4
-
-      - name: Check official sources and bounded discovery
-        timeout-minutes: 3
-        run: python scripts/sync_rc9.py --skip-secondary
+      - name: Discover official notices and secondary links
+        if: github.event_name != 'push'
+        run: timeout 600 python auto_update.py
         continue-on-error: true
-
-      - name: Pull latest SarkariResult, compact & rebuild static site
-        timeout-minutes: 6
+      - name: Build ResultSaar static website
+        run: python fix_and_build.py
+      - name: Validate generated content
         run: |
-          python auto_update.py
-          python fix_and_build.py
-
-      - name: Validate public output
-        timeout-minutes: 1
-        run: python scripts/validate_rc11.py
-        continue-on-error: true
-
-      - name: Commit sanitized index, data, and rebuilt static site
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          site=Path('site')
+          rows=json.loads((site/'feed.json').read_text())
+          assert rows and len(rows)==len({r['i'] for r in rows})
+          assert all((site/'p'/r['i']/'index.html').is_file() for r in rows)
+          assert 'detailHtml' not in (site/'posts.json').read_text()
+          assert 'MeritSure' in (site/'index.html').read_text()
+          assert (site/'posts.json').stat().st_size<25*1024*1024
+          print('Validated',len(rows),'notice routes')
+          PY
+      - name: Commit static site and source data
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git config user.name "ResultSaar Auto-Bot"
           git config user.email "bot@resultsaar.in"
-          git add site/
-          if [ -f data/discovered.json ]; then git add data/discovered.json; fi
-          if [ -f data/reviewed.json ]; then git add data/reviewed.json; fi
+          git add site/ data/discovered.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Refresh ResultSaar notices and static SEO pages"
-          for i in 1 2 3; do
-            git fetch origin main
-            git rebase origin/main && break
-            git rebase --abort || true
-            sleep 2
-          done
+          git commit -m "Refresh ResultSaar RC19 notices and static pages"
           git push origin HEAD:main
