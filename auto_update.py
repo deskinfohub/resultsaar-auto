@@ -8,7 +8,7 @@ from sync_rc9 import check
 from rc20_sources import secondary, combine_links
 
 def main():
-    sources=read(DATA/'sources.json',[])
+    sources=[]  # Owner requested a single discovery source, SarkariResult.com.
     existing=read(DATA/'discovered.json',[])
     health=[]; fresh=[]
     # Per-source failure never removes existing records.
@@ -37,7 +37,7 @@ def main():
     old=read(SITE/'sync_meta.json',{})
     now=dt.datetime.now(IST).isoformat(timespec='minutes')
     success=sum(h['status']=='ok' for h in health)
-    old.update(lastAttemptIST=now,lastSyncIST=now if success else old.get('lastSyncIST',''),sourcesTracked=len(sources)+2,successfulSources=success,newOfficialRecords=len({r['id'] for r in fresh if r['id'] not in before and r.get('evidence') in ('reviewed','official_index') and r.get('publishedDate')}),sourceCandidates=health)
+    old.update(sourceMode="sarkariresult-only",lastAttemptIST=now,lastSyncIST=now if success else old.get('lastSyncIST',''),sourcesTracked=len(health),successfulSources=success,newOfficialRecords=len({r['id'] for r in fresh if r['id'] not in before and r.get('evidence') in ('reviewed','official_index') and r.get('publishedDate')}),sourceCandidates=health)
     write(SITE/'sync_meta.json',old)
     print('Sync metadata:',{k:old[k] for k in ['lastAttemptIST','successfulSources','newOfficialRecords']},flush=True)
 if __name__=='__main__':main()
