@@ -76,6 +76,33 @@ def normalize(p,now):
         r['factReportSource']=clean(p.get('factReportSource'))[:500]
         r['factReportDate']=clean(p.get('factReportDate'))[:10]
     return r
+def reference_seeds():
+    def rec(id,title,cat,board,day,report,links,facts):
+        return dict(id=id,title=title,category=cat,board=board,reportedDate=day,discoverySource='www.sarkariresult.com',factReportSource=report,factReportDate='2027-01-01',evidence='lead',url=links[0][1],links=[dict(label=a,url=b) for a,b in links],reportedFacts=facts)
+    return [
+        rec('saar-hprca-craft-instructor-2027','HPRCA Assistant Craft Instructor 2027 – 105 Posts','latest_jobs','HPRCA','2027-01-01','https://www.sarkariresult.com/2026/hprca-assistant-craft-instructor-dce26/',[
+            ('Apply online','https://hprca.hp.gov.in/login'),('Official recruitment website','https://hprca.hp.gov.in/homepage')],{'dates':{'Applications open':'2026-12-30','Applications close':'2027-01-23','Fee deadline':'2027-01-23'},'fee':{'All categories':'₹800','Correction charge':'₹100'},'vacancies':{'Total':'105'}}),
+        rec('saar-ukpsc-ro-aro-2027','UKPSC Review Officer / Assistant Review Officer 2027 – 74 Posts','latest_jobs','UKPSC','2026-12-31','https://www.sarkariresult.com/2027/ukpsc-ro-aro-dec26/',[
+            ('Official recruitment listing','https://psc.uk.gov.in/candidate-corner/recruitment')],{'dates':{'Applications open':'2026-12-31','Applications close':'2027-01-20','Fee deadline':'2027-01-20','Correction window':'2027-01-25 to 2027-02-03'},'fee':{'General / OBC':'₹166.36','SC / ST / PwBD / EWS':'₹76.36','Eligible orphan children':'₹0'},'vacancies':{'Total':'74'}}),
+        rec('saar-cisf-driver-result-2027','CISF Constable Driver Result 2027 (2024 recruitment)','results','CISF','2027-01-01','https://www.sarkariresult.com/force/cisf-constable-driver-feb25/',[
+            ('Result login','https://cisfrectt.cisf.gov.in/ct_driver_dcpo2024/driver_dcpo_login.php'),
+            ('Result notice','https://cisfrectt.cisf.gov.in/file_open.php?fnm=LN7EM7mdA6tQ2oL-HfcACgZjzKRt6Zf3h_sDkXPhwBGYZQwl6UFTyUoBb_9uxaXZZoNcSZUYcxwZ-CZgSZTlXqjiuvdtdVBTMfgO1W68dso'),
+            ('Official website','https://cisfrectt.cisf.gov.in/index.php')],{'dates':{'Result released':'2027-01-01','Exam date':'2026-12-01'}}),
+        rec('saar-upsssc-je-agriculture-city-2027','UPSSSC JE Agriculture Mains Exam City 2027','admit_card','UPSSSC','2027-01-01','https://www.sarkariresult.com/2026/upsssc-j-e-agriculture-august26/',[
+            ('Exam city','https://upsssc.gov.in/upssscadvdistinti/AdmitCard_wc.aspx?ID=P&L=ac'),
+            ('Exam city notice','https://upsssc.gov.in/ViewPdf.aspx?fqzFouj/ZhcgZ4SiUQeye63xoyXKVD4qmOynLAMm/sg='),
+            ('Eligibility result','https://upsssc.gov.in/ResultsDire.aspx'),
+            ('Eligibility result notice','https://upsssc.gov.in//ViewPdf.aspx?1mkFufGF/qZs9XtMnXV2q/2Gxhtjbx1mhV+JsK4oT2I='),
+            ('Official website','https://upsssc.gov.in/')],{'dates':{'City information released':'2027-01-01','Main exam':'2027-01-10','Admit card':'Before exam; date not reported'}}),
+        rec('discovery-e62f5669de4224357fcb','DSSSB Nursing Officer & Other Posts 2027 – 1,994 Vacancies','latest_jobs','DSSSB','2026-12-31','https://www.sarkariresult.com/2027/delhi-dsssb-07-2026/',[
+             ('Official notification','https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/final_advt_07-2026_1.pdf'),
+             ('Official website','https://dsssb.delhi.gov.in/')],{
+              'dates':{'Application opens':'2027-01-07','Application closes':'2027-02-05, 11 PM','Fee deadline':'2027-02-05'},
+              'fee':{'General / OBC / EWS':'₹100','SC / ST / PwBD':'₹0'},
+              'age':{'As on':'2027-02-05','Minimum by post':'18–21 years','Maximum by post':'30–35 years'},
+              'vacancies':{'Total':'1,994'},
+              'postRows':[['Post / code','Vacancies','Age (years)','Eligibility summary'],['Assistant Teacher Nursery / 48/26','93','18–30','Class 12 (45%); nursery teaching qualification; Hindi at secondary level'],['PGT Computer Science / 49/26','7','21–30','Specified CS/IT degree and experience or postgraduate engineering qualification'],['Music Teacher / 50/26','23','18–32','BA Music or eligible Class 12 music qualification'],['Librarian / 51/26','96','18–30','Degree; computer application certificate; library science qualification'],['Drawing Teacher / 52/26','63','18–30','Specified diploma or degree in art'],['Labour Welfare Superintendent / 53/26','10','18–30','Degree with relevant postgraduate qualification'],['JE Horticulture / 54/26','1','18–27','BSc Agriculture or Horticulture'],['Food Safety Officer / 55/26','13','18–30','Specified science, agriculture, food technology, or medical qualifications'],['Chemist / 56/26','2','18–30','Relevant postgraduate science qualification'],['Forest Ranger / 57/26','3','18–30','Specified science or engineering degree; physical standards'],['Assistant Electric Fitter / 58/26','47','18–27','Electrical diploma or ITI with required experience'],['Assistant Grade III / 59/26','33','18–27','Degree, computer knowledge and 35 WPM English typing'],['Scientific Assistant / 60/26','1','18–30','Master’s degree in science'],['Senior Lab Assistant / 61/26','3','18–27','Science degree; two years relevant lab experience'],['Section Officer / 62/26','1','18–30','Bachelor’s degree'],['Public Relation Officer / 63/26','1','18–30','Degree and relevant journalism / PR qualifications'],['ASO Accounts / 64/26','1','18–30','Commerce degree'],['Programmer Assistant Dance / 65/26','1','18–27','Dance degree or degree plus dance diploma'],['Programmer Assistant Fine Arts / 66/26','1','18–27','Fine arts degree or degree plus relevant diploma'],['Programmer Assistant Music / 67/26','1','18–27','Music degree or degree plus music diploma'],['Patwari / 68/26','4','18–27','Class 12 Mathematics; one-year computer diploma'],['Statistical Assistant / 69/26','140','18–30','Specified postgraduate statistics-related qualification'],['Nursing Officer / 70/26','1,355','18–30','Eligible BSc Nursing or registered GNM with required experience'],['Junior Personal Assistant / 71/26','7','18–27','Degree; shorthand 80 WPM, typing 40 WPM, computer literacy'],['Substation Attendant II / 72/26','87','18–27','Class 10 or ITI with required experience']]})
+    ]
 def notice_date(r):return max(r.get('publishedDate',''),r.get('reportedDate',''))
 def title_key(r):
     t=clean(r.get('title')).casefold().replace('\\','')
@@ -85,7 +112,7 @@ def all_records(now):
     rows={};rank={'linked':0,'accessed':1,'official_index':2,'reviewed':3}
     legacy=read(SITE/'posts.backup.json')
     legacy_by_id={r.get('id'):r for r in legacy if isinstance(r,dict)}
-    for p in read(SITE/'posts.json')+read(SITE/'archive.json')+read(DATA/'legacy_index.json')+read(DATA/'discovered.json')+read(DATA/'reviewed.json'):
+    for p in read(SITE/'posts.json')+read(SITE/'archive.json')+read(DATA/'legacy_index.json')+read(DATA/'discovered.json')+read(DATA/'reviewed.json')+reference_seeds():
         r=normalize(p,now)
         if not r:continue
         # Recover factual link labels from existing backups, without importing article bodies.
@@ -98,7 +125,7 @@ def all_records(now):
         if not preferred.get('publishedDate'):preferred['publishedDate']=other.get('publishedDate','')
         if other.get('reportedDate','')>preferred.get('reportedDate',''):
             preferred['reportedDate']=other['reportedDate'];preferred['discoverySource']=other.get('discoverySource','')
-        if not preferred.get('reportedFacts') and other.get('reportedFacts'):
+        if (not preferred.get('reportedFacts') or (other.get('factReportSource','').startswith('https://www.sarkariresult.com/') and not preferred.get('factReportSource','').startswith('https://www.sarkariresult.com/'))) and other.get('reportedFacts'):
             for key in ('reportedFacts','factReportSource','factReportDate'):preferred[key]=other.get(key)
         rows[r['id']]=preferred
     # Attach newly discovered groups to exact same category/title, preserving stable older routes.
@@ -118,6 +145,32 @@ def all_records(now):
     for k in remove:rows.pop(k)
     cutoff=str(date.fromisoformat(now).replace(year=date.fromisoformat(now).year-3))
     return [r for r in rows.values() if not notice_date(r) or notice_date(r)>=cutoff or r.get('lastDate','')>=now]
+MAJOR=re.compile(r'\b(?:SSC|UPSC|UPSSSC|UPPSC|UPESSC|BPSC|BSSC|BPSSC|CSBC|DSSSB|RRB|RRC|Railway|IBPS|SBI|RBI|NABARD|UIIC|OICL|NIACL|NTA|CISF|BSF|CRPF|ITBP|SSB|CAPF|ISRO|DRDO|AFCAT|Agniveer|Air Force|Indian Navy|Indian Army|Police|High Court|Supreme Court|RRB|MPESB|MPPSC|RPSC|RSSB|HSSC|HPSC|UKPSC|UKSSSC|HPRCA|HPPSC|OSSSC|OSSC|OPSC|APPSC|APSC|GPSC|GPSSB|GSSSB|MPSC|TNPSC|TSPSC|TSLPRB|TNUSRB|JSSC|JPSC|KPSC|KEA|State Service|CTET|TET|NEET|CUET|JEE|CLAT|GATE|CAT|KVS|NVS|LIC|Bank of Maharashtra|Bank of Baroda|SIDBI|NLC|IOCL|BHEL|UPSRTC)\b',re.I)
+NOISE=re.compile(r'\b(?:tender|corrigendum to tender|promotion|deputation|internal candidates|departmental promotion|departmental transfer|executive secretary|chief hindi officer|AI application developer|consultant|director general|deputy general manager|general manager|DGM|senior advisor|banking advisor|market research analyst|process analyst|subject matter specialist|part.time|guest faculty|research fellow|project assistant|project associate|internship|intern|walk.in interview|faculty position)\b',re.I)
+def relevant(r):
+    t=r['title'];cat=r['category']
+    if NOISE.search(t):return False
+    if cat=='admission':return bool(re.search(r'\b(?:admission|entrance|counselling|admissions|NEET|CUET|JEE|CLAT|GATE|CAT|CMAT|KVS|NVS|DELED|B\.?Ed|polytechnic|scholarship|Sainik|AISSEE|SHRESTHA)\b',t,re.I))
+    if cat not in ('results','admit_card','latest_jobs','answer_key','syllabus'):return False
+    if cat=='latest_jobs' and re.search(r'\b1 Posts\b',t,re.I):return False
+    if cat=='latest_jobs' and re.search(r'\b(?:professor|director|senior analyst|young professional|scientific officer)\b',t,re.I) and not re.search(r'\b(?:UPSC|BPSC|State Service|PSC|JIPMER|DRDO|ISRO)\b',t,re.I):return False
+    return bool(MAJOR.search(t) or MAJOR.search(r.get('board','')))
+def homepage_key(r):
+    t=r['title'].casefold().replace('\\','')
+    if re.search(r'\bssc\b.*\b(?:mts|multi.?tasking|havaldar)\b',t):t='ssc mts havaldar'
+    elif re.search(r'\bssc\b.*\bstenographer\b',t):t='ssc stenographer'
+    elif re.search(r'\brbi\b.*\b(?:grade.?b|officer grade.?b)\b',t):t='rbi grade b' + (' phase 2' if re.search(r'phase.?ii|phase.?2|mains',t) else '')
+    elif re.search(r'\brrb\b.*\b(?:paramedical|nursing superintendent|staff nurse)\b',t):t='rrb paramedical'
+    t=re.sub(r'\b(?:download|recruitment|online form|out|released|check here|notification|result|admit card|answer key|vacancies|posts?)\b',' ',t)
+    return r['category'],re.sub(r'[^a-z0-9]+','',t)
+def curate(rows,now):
+    out={k:[] for k in CATS}; seen=set()
+    for r in rows:
+        if not recent(r,now) or not relevant(r):continue
+        k=homepage_key(r)
+        if k in seen:continue
+        seen.add(k);out[r['category']].append(r)
+    return out
 def display_date(d):
     if not d:return 'Not confirmed'
     try:return date.fromisoformat(d).strftime('%d %b %Y')
@@ -140,24 +193,32 @@ CSS+='''
 }
 @media(max-width:360px){.tile{font-size:10px;padding:5px;gap:3px}.tile span{font-size:11px}}
 '''
+CSS+="""body{background:#fff;font-family:Arial,Helvetica,sans-serif}.wrap{max-width:1100px}.head{min-height:62px}.brand-logo{max-width:215px}.nav{padding-block:7px}.search{margin:12px 0}.premium{margin-bottom:10px;padding:12px 15px}.premium b{font-size:20px}.premium p{font-size:13px}.ad-points{font-size:11px}.featured{gap:6px;margin-bottom:12px}.tile{min-height:48px;padding:8px 10px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;font-size:13px;line-height:1.25}.tile span{margin:0;font-size:17px;flex:none}.columns{gap:8px}.panel{border-radius:5px;box-shadow:none}.panel h2{font-size:17px;padding:10px}.list a{font:16px/1.3 Arial,Helvetica,sans-serif;padding:8px 10px;color:#124e7c}.list a:hover{color:#092f4d}.detail article{border:1px solid #dde4eb;border-radius:6px;padding:17px}.detail h1{font-size:25px;line-height:1.25}.detail h2{font-size:17px;background:#e8f0f7;color:#173e5b;border-bottom:1px solid #c3d4e2}.detail .section{border-radius:4px;margin:12px 0}.content{padding:6px 10px;overflow-x:auto}.detail td,.detail th{font-size:15px;line-height:1.45;padding:9px}.detail .source-line{font-size:13px;color:#516776;margin:9px 0}.detail .fact-nav{margin:9px 0}.detail .action-strip{padding:9px;margin:8px 0}.official .link-count{color:#4d6579}.link-host{word-break:break-all}.detail .facts .section{margin:0}.tile-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}.list-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.list a:focus .list-title{-webkit-line-clamp:unset}@media(max-width:650px){.wrap{padding-inline:10px}.brand-logo{max-width:170px}.head{min-height:52px}.premium{padding:10px;gap:7px}.premium b{font-size:16px;margin-top:3px}.premium p{font-size:12px}.ad-points{display:none}.premium .cta{padding:8px;font-size:13px}.featured{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tile{min-height:40px;font-size:11.5px;padding:5px;gap:4px}.tile span{font-size:12px}.columns{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.panel h2{font-size:12px;white-space:normal;padding:8px 4px}.list a{font-size:12.5px;line-height:1.32;padding:8px 5px}.detail article{padding:10px}.detail h1{font-size:21px}.detail td,.detail th{font-size:13px;padding:7px}.detail .content{padding:5px}.post-table{min-width:520px}.detail .section h2{font-size:16px}.detail .action-strip a{font-size:12px;padding:7px}.detail .official td:first-child{width:52%}}"""
 def page(title,body,canon='/',desc='Government job notices, admit cards, results and official links.'):
     nav=''.join(f'<a href="/#{k}" data-cat="{k}">{l}</a>' for k,l in CATS.items() if k!='updates')
     return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | ResultSaar</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{DOMAIN}{canon}"><link rel="icon" href="/favicon.svg"><style>{CSS}</style></head><body><header><div class="wrap head"><a class="brand" href="/"><img class="brand-logo" src="/logo.png" alt="ResultSaar by MeritSure" width="240" height="60"></a><div class="menu"><a href="/#archive">Archive</a><a href="https://meritsure.resultsaar.in/">MeritSure ↗</a></div></div></header><nav><div class="wrap nav"><a href="/" class="active">Home</a>{nav}</div></nav><main class="wrap">{body}</main><footer class="wrap foot">ResultSaar is an independent examination information portal, not a government website. Confirm dates and eligibility with the issuing authority before applying. <a href="https://meritsure.resultsaar.in/">MeritSure exam preparation</a> · <a href="/#archive">Archive</a></footer></body></html>'
 PROMO='<aside class="promo premium"><div><span class="ad-kicker">MERITSURE · FREE EXAM PREPARATION</span><b>Don’t just fill forms — prepare to crack the exam with MeritSure.</b><p>Practice with mock tests, solved previous-year questions and bilingual study resources for SSC, Railway, Banking, UPSC and State exams.</p><div class="ad-points">✓ English + Hindi &nbsp; ✓ Exam-focused practice &nbsp; ✓ Free resources</div></div><a class="cta" href="https://meritsure.resultsaar.in/">Start preparing free →</a></aside>' 
-def short(t):
-    t=re.sub(r'\s+(?:Recruitment|Online Form)(?=\s|$)','',t,flags=re.I)
-    t=re.sub(r'\s+Download\s+(?:Now|Here)$','',t,flags=re.I)
+def short(t,cat=''):
+    t=clean(t).replace("\\'", "'")
+    t=re.sub(r'^Advertisement for (?:Direct )?(?:Recruitment|appointment) of\s+','',t,flags=re.I)
+    t=re.sub(r'\b(?:Notification Out|Out Now|Apply Online for|Check Details Here|Download Now)\b','',t,flags=re.I)
+    t=re.sub(r'\s+Out$','',t,flags=re.I)
+    t=re.sub(r'\s*\|\s*(?:Advt\.? No\.?|Advertisement No\.?).*$','',t,flags=re.I)
+    t=clean(t)
+    add={'results':'Result','admit_card':'Admit Card','answer_key':'Answer Key','syllabus':'Syllabus'}.get(cat,'')
+    if add and not re.search({'results':r'result|score|marks|merit|allotment|selection list','admit_card':r'admit|exam city|exam date|call letter|hall ticket|application status|schedule','answer_key':r'answer key|response sheet','syllabus':r'syllabus|pattern'}[cat],t,re.I):t+=' '+add
+    if len(t)>92:t=t[:89].rsplit(' ',1)[0]+'…'
     return t
 def row(r,now):
     badge=''
     if open_job(r,now) and (date.fromisoformat(r['lastDate'])-date.fromisoformat(now)).days<=7:badge=f'<span class="tag deadline">{date.fromisoformat(r["lastDate"]).strftime("%d %b")}</span>'
     elif r['evidence'] in ('reviewed','official_index') and r['publishedDate'] and (date.fromisoformat(now)-date.fromisoformat(r['publishedDate'])).days<=3:badge='<span class="tag">NEW</span>'
-    return f'<li><a href="/p/{r["id"]}/" title="{e(r["title"])}">{e(short(r["title"]))}{badge}</a></li>'
+    return f'<li><a href="/p/{r["id"]}/" title="{e(r["title"])}"><span class="list-title">{e(short(r["title"],r["category"]))}</span>{badge}</a></li>'
 def fmt(v):
     if isinstance(v,dict):return '<table>'+''.join(f'<tr><th>{e(k)}</th><td>{fmt(x)}</td></tr>' for k,x in v.items())+'</table>'
     if isinstance(v,list):
         if not v:return '<p class="muted">Not confirmed — see official notice.</p>'
-        if all(isinstance(x,(list,tuple)) for x in v):return '<table>'+''.join('<tr>'+''.join(f'<td>{e(y)}</td>' for y in x)+'</tr>' for x in v)+'</table>'
+        if all(isinstance(x,(list,tuple)) for x in v):return '<table class="post-table">'+''.join('<tr>'+''.join(f'<{tag}>{e(y)}</{tag}>' for y in x)+'</tr>' for i,x in enumerate(v) for tag in ('th' if i==0 else 'td',))+'</table>'
         return '<ul>'+''.join(f'<li>{fmt(x)}</li>' for x in v)+'</ul>'
     return e(v) if v else '<span class="muted">Not confirmed — see official notice.</span>'
 def section(h,v):return f'<section class="section"><h2>{h}</h2><div class="content">{fmt(v)}</div></section>'
@@ -187,21 +248,31 @@ def detail(r,now):
     direct=[x for x in links if order(x)==0]
     if direct:
         b+='<div class="action-strip"><strong>Quick access</strong><div>'+''.join(f'<a href="{e(x["url"])}" target="_blank" rel="noopener noreferrer">{e(x["label"])} ↗</a>' for x in direct[:3])+'</div><a href="#official-links">View all official links ({len})</a></div>'.replace('{len}',str(len(links)))
+    rf=r.get('reportedFacts') or {}
+    if rf:
+        b+='<p class="source-line">Reported by '+e(urlsplit(r.get('factReportSource','')).hostname or 'a secondary source')+' · Confirm against official notice.</p>'
     if cat=='latest_jobs':
-        rf=r.get('reportedFacts') or {}
         def reported(key,official):
             if official:return official
-            facts=rf.get(key)
-            return {'Reported — verify with official notice':facts} if facts else None
-        if rf:
-            b+='<div class="note">Some facts are automatically reported by '+e(urlsplit(r.get('factReportSource','')).hostname or 'a secondary source')+'. They are not official verification. Check the official notice before applying.</div>'
+            x=rf.get(key)
+            if not isinstance(x,dict):return x
+            if key=='fee' and any(' / ' in str(v) for v in x.values()):
+                return None
+            if key in ('qualification','age','salary') and any(' / ' in str(v) for v in x.values()):
+                return None  # merged post-wise values do not establish eligibility for any individual post
+            return x
         dates={}
         if r.get('startDate'):dates['Applications open']=display_date(r['startDate'])
         if r.get('lastDate'):dates['Last date']=display_date(r['lastDate'])
         if isinstance(r.get('importantDates'),dict):dates.update(r['importantDates'])
-        b+='<div id="job-details" class="facts">'+section('Important dates',reported('dates', dates or r.get('importantDates')))+section('Application fee',reported('fee',r.get('fee')))+section('Age limit',reported('age',r.get('ageDetails') or r.get('age')))+section('Qualification',reported('qualification',r.get('qualificationDetails') or r.get('qualification')))+'</div>'
-        b+=section('Vacancy details',reported('vacancies',r.get('vacancyBreakdown') or r.get('vacancies')))+section('Salary / pay scale',reported('salary',r.get('salary')))+section('Selection process',reported('selection',r.get('selection')))
+        fields=[('Important dates',reported('dates',dates or r.get('importantDates'))),('Application fee',reported('fee',r.get('fee'))),('Age limit',reported('age',r.get('ageDetails') or r.get('age'))),('Qualification',reported('qualification',r.get('qualificationDetails') or r.get('qualification'))),('Vacancy details',reported('vacancies',r.get('vacancyBreakdown') or r.get('vacancies'))),('Salary / pay scale',reported('salary',r.get('salary'))),('Selection process',reported('selection',r.get('selection')))]
+        b+='<div id="job-details" class="facts">'+''.join(section(h,v) for h,v in fields[:2] if v)+'</div>'
+        b+=''.join(section(h,v) for h,v in fields[2:] if v)
+        if rf.get('postRows'):b+=section('Post-wise vacancies and eligibility',rf['postRows'])
+        missing=[h for h,v in fields if not v and not (h=='Qualification' and rf.get('postRows'))]
+        if missing:b+='<p class="source-line">Not verified: '+e(', '.join(missing))+'. See official notification.</p>'
         if r.get('dateConflict'):b+='<div class="note">Application dates require clarification by the authority. Check the latest notification.</div>'
+    elif rf.get('dates'):b+=section('Important dates',rf['dates'])
     elif r.get('summary') and r['evidence']=='reviewed':b+=section('Notice information',r['summary'])
     b+=f'<section id="official-links" class="section official"><h2>Important official links <span class="link-count">{len(links)} destinations</span></h2><table><thead><tr><th>Document or service</th><th>Official link</th></tr></thead><tbody>{linkrows}</tbody></table></section><div class="note">Confirm dates, eligibility and all instructions directly with the issuing authority. Missing information is not guessed.</div>{PROMO}</article></div>'
     return page(title,b,f'/p/{r["id"]}/',title+' — official notice, dates, eligibility and links.')
@@ -209,7 +280,8 @@ def main():
     now=datetime.now(IST).date().isoformat()
     rows=all_records(now)
     rows.sort(key=lambda r:(notice_date(r),open_job(r,now),r['id']),reverse=True)
-    buckets={k:[r for r in rows if r['category']==k and recent(r,now)] for k in CATS}
+    buckets=curate(rows,now)
+    curated={r['id'] for group in buckets.values() for r in group}
     # If a category is sparse, recent-to-older dated notices remain accessible via View all.
     def panel(k):
         a=buckets[k][:35]
@@ -218,17 +290,17 @@ def main():
     for k in ('results','admit_card','latest_jobs','results','admit_card','latest_jobs'):
         candidate=next((r for r in buckets[k] if r['id'] not in {x['id'] for x in featured}),None)
         if candidate:featured.append(candidate)
-    tiles=''.join(f'<a class="tile" href="/p/{r["id"]}/"><span>{ICONS[r["category"]]}</span>{e(short(r["title"]))}</a>' for r in featured)
+    tiles=''.join(f'<a class="tile" href="/p/{r["id"]}/"><span>{ICONS[r["category"]]}</span><span class="tile-title">{e(short(r["title"],r["category"]))}</span></a>' for r in featured)
     b=f'<div class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Search notices" placeholder="Search jobs, admit cards, results…"></div>{PROMO}<div class="sync-tools"><span id="freshness">Checking last update…</span></div><div id="front"><div class="featured">{tiles}</div><div class="columns">'+''.join(panel(k) for k in ('results','admit_card','latest_jobs'))+'</div><div class="columns">'+''.join(panel(k) for k in ('answer_key','syllabus','admission'))+'</div></div><section id="matches" class="archive hidden"><h2 id="matchtitle">Search results</h2><p class="count" id="count"></p><ul id="matchlist" class="list"></ul><button id="next" type="button">Show more</button><p><a href="/">Back to homepage</a></p></section><div class="archive"><a href="#archive"><b>Browse three-year archive →</b></a><p class="muted">Search all dated and undated authority notices. Older notices are not presented as open applications.</p></div>'
     b+="""<script>
-fetch('/sync_meta.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{let s=document.querySelector('#freshness');s.textContent=m.lastSyncIST?'Last successful source check: '+m.lastSyncIST.replace('T',' ').replace('+05:30',' IST'):'Last successful source check not confirmed';}).catch(()=>{document.querySelector('#freshness').textContent='Update status unavailable'});
+fetch('/sync_meta.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{let s=document.querySelector('#freshness');s.textContent=m.lastSyncIST?'Last updated: '+m.lastSyncIST.replace('T',' ').replace('+05:30',' IST')+(m.sourceMode==='sarkariresult-only'&&m.successfulSources===0?' · Source unavailable; existing notices retained':''):'Last update not confirmed';}).catch(()=>{document.querySelector('#freshness').textContent='Update status unavailable'});
 let records=[],limit=50,mode='',q=document.getElementById('query'),list=document.getElementById('matchlist'),front=document.getElementById('front'),matches=document.getElementById('matches'),next=document.getElementById('next');
 async function load(){if(!records.length){let res=await fetch('/feed.json',{cache:'no-cache'});if(!res.ok)throw Error('Feed unavailable');records=await res.json()}}
-async function show(reset=true){if(reset)limit=50;mode=location.hash.slice(1);let term=q.value.trim().toLowerCase();if(!mode&&!term){front.classList.remove('hidden');matches.classList.add('hidden');return}front.classList.add('hidden');matches.classList.remove('hidden');list.replaceChildren();document.getElementById('matchtitle').textContent=term?'Search results':(mode==='archive'?'Three-year archive':mode.replaceAll('_',' '));try{await load();let items=records.filter(r=>(!mode||mode==='archive'||r.c===mode)&&(!term||(r.t+' '+r.b).toLowerCase().includes(term)));document.getElementById('count').textContent=items.length+' notices';for(let r of items.slice(0,limit)){let li=document.createElement('li'),a=document.createElement('a');a.href='/p/'+r.i+'/';a.textContent=r.t+(r.d?' · '+r.d:' · date not confirmed');li.append(a);list.append(li)}next.hidden=items.length<=limit}catch(e){document.getElementById('count').textContent='Unable to load notices. Please retry.';next.hidden=true}}
+async function show(reset=true){if(reset)limit=50;mode=location.hash.slice(1);let term=q.value.trim().toLowerCase();if(!mode&&!term){front.classList.remove('hidden');matches.classList.add('hidden');return}front.classList.add('hidden');matches.classList.remove('hidden');list.replaceChildren();document.getElementById('matchtitle').textContent=term?'Search results':(mode==='archive'?'Three-year archive':mode.replaceAll('_',' '));try{await load();let items=records.filter(r=>(!mode||mode==='archive'||(r.c===mode&&r.f))&&(!term||(r.t+' '+r.b).toLowerCase().includes(term)));document.getElementById('count').textContent=items.length+' notices';for(let r of items.slice(0,limit)){let li=document.createElement('li'),a=document.createElement('a');a.href='/p/'+r.i+'/';a.textContent=r.t+(r.d?' · '+r.d:' · date not confirmed');li.append(a);list.append(li)}next.hidden=items.length<=limit}catch(e){document.getElementById('count').textContent='Unable to load notices. Please retry.';next.hidden=true}}
 q.addEventListener('input',()=>show());window.addEventListener('hashchange',()=>{q.value='';show();window.scrollTo(0,0)});next.addEventListener('click',()=>{limit+=50;show(false)});if(location.hash)show();
 </script>"""
     (SITE/'index.html').write_text(page('Government Jobs, Results & Admit Cards',b),encoding='utf8')
-    write(SITE/'feed.json',[{'i':r['id'],'t':r['title'],'b':r['board'],'c':r['category'],'d':notice_date(r)} for r in rows])
+    write(SITE/'feed.json',[{'i':r['id'],'t':r['title'],'b':r['board'],'c':r['category'],'d':notice_date(r),'f':r['id'] in curated} for r in rows])
     write(SITE/'posts.json',{'posts':[r for r in rows if recent(r,now)]})
     write(SITE/'archive.json',[r for r in rows if not recent(r,now)])
     sitemap=[f'<url><loc>{DOMAIN}/</loc></url>']
@@ -242,7 +314,7 @@ q.addEventListener('input',()=>show());window.addEventListener('hashchange',()=>
         if f.parent.name not in valid:f.write_text(page('Notice archive','<div class="archive"><h1>Notice no longer in the current index</h1><a href="/#archive">Search the current archive</a></div>'),encoding='utf8')
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(sitemap)+'</urlset>',encoding='utf8')
     meta_path=SITE/'sync_meta.json';meta=json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    meta.update(contentRelease='RC20',asOf=now,totalPosts=len(rows),openCount=sum(open_job(r,now) for r in rows),recentCount=sum(recent(r,now) for r in rows),categories={k:len(v) for k,v in buckets.items()})
+    meta.update(contentRelease='RC21',asOf=now,totalPosts=len(rows),openCount=sum(open_job(r,now) for r in rows),recentCount=sum(recent(r,now) for r in rows),categories={k:len(v) for k,v in buckets.items()})
     write(meta_path,meta)
     print(json.dumps({k:meta[k] for k in ('contentRelease','totalPosts','openCount','recentCount','categories')},indent=2))
 if __name__=='__main__':main()

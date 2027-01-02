@@ -9,8 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent/'scripts'))
 from engine import safe, clean, date, category, meaningful, board, IST, canon
 from sync_rc9 import get, Tree, UA, rp
 SOURCES = {
- 'https://www.sarkariresult.com/': {'results':'result/','admit_card':'admitcard/','latest_jobs':'latestjob/','answer_key':'answerkey/','syllabus':'syllabus/','admission':'admission/'},
- 'https://www.freejobalert.com/': {'latest_jobs':'STATE-GOVERNMENT-JOBS/'}
+ 'https://www.sarkariresult.com/': {'results':'result/','admit_card':'admitcard/','latest_jobs':'latestjob/','answer_key':'answerkey/','syllabus':'syllabus/','admission':'admission/'}
 }
 CATS=('results','admit_card','latest_jobs','answer_key','syllabus','admission')
 # Preserve individual official link destinations; descriptive labels are built from
@@ -231,7 +230,10 @@ def fact_lines(tree):
     def walk(node):
         for child in node.children:
             if not hasattr(child,'tag'):continue
-            if child.tag in ('h2','h3','h4','h5','li','p','tr'):
+            if child.tag in ('h2','h3','h4','h5','li','p'):
                 yield child.text()
+            elif child.tag=='tr' and not list(child.all('tr')):
+                yield child.text()
+                yield from walk(child)
             else:yield from walk(child)
     return list(walk(tree))
